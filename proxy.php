@@ -1,13 +1,15 @@
 <?php
 /**
- * SEO & GEO Studio IA — Relais Serveur PHP Sécurisé (V2.3)
+ * SEO & GEO Studio IA — Relais Serveur PHP Sécurisé (V2.4.1)
  * Propulsé par sowaz.fr (https://sowaz.fr)
  *
  * Fonctionnalités :
- * 1. Masque votre clé API gratuite côté serveur (Google AI Studio ou Groq).
- * 2. Télécharge directement HTML, robots.txt, llms.txt et sitemap.xml via cURL.
- * 3. Expédie les rapports (.md ou .pdf) par e-mail avec copie cachée (CCI / Bcc)
- *    vers contact@sowaz.fr via SMTP authentifié (recommandé) ou mail() PHP.
+ * - Bascule automatique (Failover) entre Google AI Studio (Gemini) et Groq Cloud
+ *   dès qu'un quota est atteint (HTTP 429) ou qu'un projet est restreint (HTTP 403).
+ * - Authentification Google AI Studio via en-tête x-goog-api-key + Referer domaine.
+ * - Téléchargement direct HTML, robots.txt, llms.txt et sitemap.xml via cURL.
+ * - Expédition des rapports (.md ou .pdf) par e-mail avec copie cachée (CCI / Bcc)
+ *   vers contact@sowaz.fr via SMTP authentifié ou mail() PHP.
  */
 
 declare(strict_types=1);
@@ -15,35 +17,32 @@ declare(strict_types=1);
 @ini_set('display_errors', '0');
 
 // ============================================================================
-// 1. CONFIGURATION DE VOTRE CLÉ API GRATUITE
+// 1. CONFIGURATION DE VOS CLÉS API GRATUITES & BASCULE AUTOMATIQUE (FAILOVER)
 // ============================================================================
-$ACTIVE_PROVIDER = 'gemini'; // 'gemini' ou 'groq'
+$PRIMARY_PROVIDER   = 'gemini'; // Fournisseur principal : 'gemini' ou 'groq'
+$ENABLE_AI_FAILOVER = true;     // Bascule automatiquement sur le 2e fournisseur si erreur/quota
 
 // Clé gratuite Google AI Studio (https://aistudio.google.com/apikey)
-$GEMINI_API_KEY = 'AQ.Ab8RN6JaJyhzJugSKgQNauooTmZqCVcuNfBJD5HZ6swf6dhk_A';
+$GEMINI_API_KEY = 'ajoutez votre api';
 $GEMINI_MODEL   = 'gemini-3.5-flash-lite'; // Modèle gratuit actif (ou 'gemini-3.5-flash')
 
-// Alternative gratuite Groq Cloud (https://console.groq.com/keys)
-$GROQ_API_KEY   = '';
+// Clé gratuite Groq Cloud (https://console.groq.com/keys) — recommandée en secours ou principal
+$GROQ_API_KEY   = 'ajoutez votre api';
 $GROQ_MODEL     = 'llama-3.3-70b-versatile';
 
 // ============================================================================
 // 2. CONFIGURATION DE L'ENVOI D'E-MAILS & COPIE CACHÉE (CCI)
 // ============================================================================
-// IMPORTANT : Utilisez une adresse e-mail qui EXISTE réellement sur votre hébergement
-// (ex: contact@sowaz.fr), sinon le serveur mail (Exim/Postfix) bloquera l'envoi.
-$REPORT_FROM_EMAIL = 'contact@sowaz.fr';
+$REPORT_FROM_EMAIL = 'ajoutez votre email';
 $REPORT_FROM_NAME  = 'SEO & GEO Studio IA - sowaz.fr';
-$REPORT_BCC_EMAIL  = 'contact@sowaz.fr';
+$REPORT_BCC_EMAIL  = 'ajoutez votre email';
 
 // OPTION RECOMMANDÉE (SMTP Authentifié sans bibliothèque externe) :
-// Si votre hébergeur (OVH, o2switch, cPanel) réécrit les en-têtes de mail() PHP,
-// renseignez ci-dessous les paramètres SMTP de votre boîte contact@sowaz.fr :
-$SMTP_HOST   = '';                 // Ex: 'mail.sowaz.fr' ou 'ssl0.ovh.net' (laisser vide pour utiliser mail() PHP)
+$SMTP_HOST   = '';                 // Ex: 'mail.sowaz.fr' ou 'ssl0.ovh.net' (laisser vide pour mail() PHP)
 $SMTP_PORT   = 465;                // 465 (SSL) ou 587 (STARTTLS)
 $SMTP_SECURE = 'ssl';              // 'ssl' pour port 465, 'tls' pour port 587
-$SMTP_USER   = 'contact@sowaz.fr'; // Identifiant SMTP (souvent l'adresse e-mail complète)
-$SMTP_PASS   = '';                 // Mot de passe de la boîte mail
+$SMTP_USER   = '';
+$SMTP_PASS   = '';
 
 // Protection anti-abus : requêtes max par heure et par IP
 $MAX_REQUESTS_PER_HOUR = 45;
@@ -69,7 +68,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 }
 
 // ============================================================================
-// 4. LIMITATION DE DÉBIT PAR IP
+// 4. LIMITATION DE DÉBIT PAR IP & HELPERS CLÉS API
 // ============================================================================
 function checkIpRateLimit(int $maxPerHour): void
 {
@@ -99,12 +98,117 @@ function checkIpRateLimit(int $maxPerHour): void
     }
 }
 
-function isKeyConfigured(string $provider, string $geminiKey, string $groqKey): bool
+function isProviderKeyReady(string $provider, string $geminiKey, string $groqKey): bool
 {
     if ($provider === 'groq') {
-        return $groqKey !== '' && strpos($groqKey, 'COLLEZ_') === false;
+        return trim($groqKey) !== '' && strpos($groqKey, 'COLLEZ_') === false;
     }
-    return $geminiKey !== '' && strpos($geminiKey, 'COLLEZ_') === false;
+    return trim($geminiKey) !== '' && strpos($geminiKey, 'COLLEZ_') === false;
+}
+
+function executeGeminiRequest(string $apiKey, string $model, string $systemPrompt, string $userPrompt, bool $expectJson, bool $useGoogleSearch): array
+{
+    $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
+    $apiBody = [
+        'contents' => [
+            ['parts' => [['text' => $userPrompt]]]
+        ],
+        'systemInstruction' => [
+            'parts' => [['text' => $systemPrompt]]
+        ]
+    ];
+
+    if ($useGoogleSearch) {
+        $apiBody['tools'] = [['google_search' => new stdClass()]];
+    } elseif ($expectJson) {
+        $apiBody['generationConfig'] = ['responseMimeType' => 'application/json'];
+    }
+
+    $serverHost = explode(':', $_SERVER['HTTP_HOST'] ?? 'audit.sowaz.fr')[0] ?: 'audit.sowaz.fr';
+
+    $ch = curl_init($endpoint);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => json_encode($apiBody),
+        CURLOPT_TIMEOUT        => 35,
+        CURLOPT_HTTPHEADER     => [
+            'Content-Type: application/json',
+            'x-goog-api-key: ' . trim($apiKey),
+            'Referer: https://' . $serverHost . '/'
+        ]
+    ]);
+
+    $response = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr  = curl_error($ch);
+    curl_close($ch);
+
+    if ($response === false) {
+        return ['ok' => false, 'text' => '', 'httpCode' => 502, 'error' => 'Erreur réseau Gemini : ' . $curlErr];
+    }
+
+    $decoded = json_decode($response, true);
+    $text = $decoded['candidates'][0]['content']['parts'][0]['text'] ?? '';
+
+    if ($httpCode !== 200 || $text === '') {
+        $rawMsg = $decoded['error']['message'] ?? ('Erreur API Gemini HTTP ' . $httpCode);
+        if (stripos($rawMsg, 'Permission denied on the service') !== false || $httpCode === 403) {
+            $rawMsg = "Google AI Studio refuse l'accès au projet (HTTP 403 : Permission denied on the service). "
+                    . "Causes fréquentes : (1) restriction 'Référent HTTP' active sur la clé dans Google Cloud Console (choisissez 'Aucune restriction'), "
+                    . "(2) projet Free Tier suspendu/restreint dans AI Studio (créez un nouveau projet + nouvelle clé), ou (3) activez Groq en secours dans proxy.php.";
+        }
+        return ['ok' => false, 'text' => '', 'httpCode' => $httpCode ?: 502, 'error' => $rawMsg];
+    }
+
+    return ['ok' => true, 'text' => $text, 'httpCode' => 200, 'error' => ''];
+}
+
+function executeGroqRequest(string $apiKey, string $model, string $systemPrompt, string $userPrompt, bool $expectJson): array
+{
+    $endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+    $apiBody = [
+        'model'       => $model,
+        'messages'    => [
+            ['role' => 'system', 'content' => $systemPrompt],
+            ['role' => 'user', 'content' => $userPrompt]
+        ],
+        'temperature' => 0.3
+    ];
+    if ($expectJson) {
+        $apiBody['response_format'] = ['type' => 'json_object'];
+    }
+
+    $ch = curl_init($endpoint);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => json_encode($apiBody),
+        CURLOPT_TIMEOUT        => 35,
+        CURLOPT_HTTPHEADER     => [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . trim($apiKey)
+        ]
+    ]);
+
+    $response = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr  = curl_error($ch);
+    curl_close($ch);
+
+    if ($response === false) {
+        return ['ok' => false, 'text' => '', 'httpCode' => 502, 'error' => 'Erreur réseau Groq : ' . $curlErr];
+    }
+
+    $decoded = json_decode($response, true);
+    $text = $decoded['choices'][0]['message']['content'] ?? '';
+
+    if ($httpCode !== 200 || $text === '') {
+        $msg = $decoded['error']['message'] ?? ('Erreur API Groq HTTP ' . $httpCode);
+        return ['ok' => false, 'text' => '', 'httpCode' => $httpCode ?: 502, 'error' => $msg];
+    }
+
+    return ['ok' => true, 'text' => $text, 'httpCode' => 200, 'error' => ''];
 }
 
 // ============================================================================
@@ -141,12 +245,11 @@ function dispatchAuditEmail(array $cfg, array $mailData): void
     $fromName     = preg_replace('/[^\x20-\x7E]/', '-', $cfg['fromName']) ?: 'SEO & GEO Studio IA';
     $subject      = $mailData['subject'];
     $textBody     = str_replace(["\r\n", "\r"], "\n", $mailData['textBody']);
-    $attachment   = $mailData['attachment'] ?? null; // ['filename' => ..., 'mime' => ..., 'base64' => ...]
+    $attachment   = $mailData['attachment'] ?? null;
 
     $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
     $boundary       = 'SOWAZMIME' . bin2hex(random_bytes(16));
 
-    // Construction du corps MIME conforme RFC 2046 (préambule + texte 8bit + pièce jointe base64)
     $buildMimeBody = static function (string $eol) use ($boundary, $textBody, $attachment): string {
         $normalizedText = str_replace("\n", $eol, $textBody);
         $cleanBase64 = $attachment !== null
@@ -178,7 +281,6 @@ function dispatchAuditEmail(array $cfg, array $mailData): void
         return implode($eol, $parts);
     };
 
-    // MODE 1 : Envoi via SMTP Authentifié (SSL/TLS) si $SMTP_HOST est configuré
     if ($cfg['smtpHost'] !== '') {
         $eol = "\r\n";
         $transport = ($cfg['smtpSecure'] === 'ssl') ? 'ssl://' : 'tcp://';
@@ -223,7 +325,6 @@ function dispatchAuditEmail(array $cfg, array $mailData): void
             smtpSendCommand($socket, "MAIL FROM:<{$fromEmail}>", [250]);
             smtpSendCommand($socket, "RCPT TO:<{$toEmail}>", [250, 251]);
 
-            // Copie cachée (CCI) : ajoutée uniquement dans l'enveloppe SMTP RCPT TO
             if ($bccEmail !== '' && strcasecmp($bccEmail, $toEmail) !== 0) {
                 smtpSendCommand($socket, "RCPT TO:<{$bccEmail}>", [250, 251]);
             }
@@ -243,7 +344,6 @@ function dispatchAuditEmail(array $cfg, array $mailData): void
             }
 
             $rawData = implode($eol, $smtpHeaders) . $eol . $eol . $buildMimeBody($eol);
-            // Dot-stuffing RFC 5321
             $rawData = str_replace("\r\n.", "\r\n..", $rawData);
 
             fwrite($socket, $rawData . "\r\n.\r\n");
@@ -259,7 +359,6 @@ function dispatchAuditEmail(array $cfg, array $mailData): void
         return;
     }
 
-    // MODE 2 : Fallback fonction mail() native PHP (en-têtes RFC 2822 / 2046)
     $eol = "\r\n";
     $headers = [
         'MIME-Version' => '1.0',
@@ -298,21 +397,30 @@ $mailConfig = [
     'smtpPass'   => $SMTP_PASS
 ];
 
+$primary   = ($PRIMARY_PROVIDER === 'groq') ? 'groq' : 'gemini';
+$secondary = ($primary === 'gemini') ? 'groq' : 'gemini';
+
+$hasPrimaryKey   = isProviderKeyReady($primary, $GEMINI_API_KEY, $GROQ_API_KEY);
+$hasSecondaryKey = isProviderKeyReady($secondary, $GEMINI_API_KEY, $GROQ_API_KEY);
+
 $action = $_GET['action'] ?? '';
 
 // ============================================================================
-// 6. ACTION "PING" : AUTO-DÉTECTION PAR INDEX.HTML
+// 6. ACTION "PING" : AUTO-DÉTECTION & ÉTAT DU FAILOVER PAR INDEX.HTML
 // ============================================================================
 if ($action === 'ping') {
-    $hasKey = isKeyConfigured($ACTIVE_PROVIDER, $GEMINI_API_KEY, $GROQ_API_KEY);
     echo json_encode([
-        'ok'        => true,
-        'version'   => '2.3',
-        'provider'  => $ACTIVE_PROVIDER,
-        'model'     => $ACTIVE_PROVIDER === 'groq' ? $GROQ_MODEL : $GEMINI_MODEL,
-        'hasKey'    => $hasKey,
-        'mailReady' => true,
-        'mailMode'  => $SMTP_HOST !== '' ? 'smtp' : 'php_mail'
+        'ok'              => true,
+        'version'         => '2.4.1',
+        'provider'        => $primary,
+        'model'           => $primary === 'groq' ? $GROQ_MODEL : $GEMINI_MODEL,
+        'secondaryModel'  => $secondary === 'groq' ? $GROQ_MODEL : $GEMINI_MODEL,
+        'hasKey'          => $hasPrimaryKey || ($ENABLE_AI_FAILOVER && $hasSecondaryKey),
+        'hasPrimaryKey'   => $hasPrimaryKey,
+        'hasSecondaryKey' => $hasSecondaryKey,
+        'failoverEnabled' => $ENABLE_AI_FAILOVER && $hasPrimaryKey && $hasSecondaryKey,
+        'mailReady'       => true,
+        'mailMode'        => $SMTP_HOST !== '' ? 'smtp' : 'php_mail'
     ]);
     exit;
 }
@@ -331,11 +439,11 @@ if ($action === 'test_mail') {
     }
 
     try {
-        $sampleMd = "# Test de pièce jointe SEO & GEO Studio IA\n\nSi vous lisez ce fichier `.md` en pièce jointe, le formatage MIME fonctionne parfaitement.";
+        $sampleMd = "# Test de pièce jointe SEO & GEO Studio IA (V2.4.1)\n\nSi vous lisez ce fichier `.md` en pièce jointe, le formatage MIME fonctionne parfaitement.";
         dispatchAuditEmail($mailConfig, [
             'toEmail'    => $testTo,
             'subject'    => 'Test pièce jointe — SEO & GEO Studio IA (sowaz.fr)',
-            'textBody'   => "Bonjour,\n\nCeci est un e-mail de test confirmant que votre relais proxy.php expédie bien le texte et la pièce jointe avec copie CCI vers {$REPORT_BCC_EMAIL}.\n\nMode utilisé : " . ($SMTP_HOST !== '' ? "SMTP Authentifié ({$SMTP_HOST})" : "mail() natif PHP"),
+            'textBody'   => "Bonjour,\n\nCeci est un e-mail de test confirmant que votre relais proxy.php (V2.4.1) expédie bien le texte et la pièce jointe avec copie CCI vers {$REPORT_BCC_EMAIL}.\n\nMode utilisé : " . ($SMTP_HOST !== '' ? "SMTP Authentifié ({$SMTP_HOST})" : "mail() natif PHP"),
             'attachment' => [
                 'filename' => 'test-rapport-sowaz.md',
                 'mime'     => 'text/markdown; charset=UTF-8',
@@ -398,7 +506,7 @@ if ($action === 'fetch') {
         CURLOPT_TIMEOUT        => 14,
         CURLOPT_ENCODING       => '',
         CURLOPT_SSL_VERIFYPEER => true,
-        CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; SowazAuditBot/2.0; +https://sowaz.fr)',
+        CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; SowazAuditBot/2.4; +https://sowaz.fr)',
         CURLOPT_HTTPHEADER     => [
             'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8,*/*;q=0.7',
             'Accept-Language: fr-FR,fr;q=0.9,en;q=0.8'
@@ -428,13 +536,13 @@ if ($action === 'fetch') {
 }
 
 // ============================================================================
-// 9. ACTION "AI" : APPEL SÉCURISÉ VERS GOOGLE AI STUDIO OU GROQ GRATUIT
+// 9. ACTION "AI" : APPEL SÉCURISÉ AVEC BASCULE AUTOMATIQUE (FAILOVER V2.4)
 // ============================================================================
 if ($action === 'ai' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    if (!isKeyConfigured($ACTIVE_PROVIDER, $GEMINI_API_KEY, $GROQ_API_KEY)) {
+    if (!$hasPrimaryKey && (!$ENABLE_AI_FAILOVER || !$hasSecondaryKey)) {
         http_response_code(500);
         echo json_encode([
-            'error' => 'Clé API non configurée dans proxy.php. Ouvrez proxy.php et collez votre clé gratuite Google AI Studio ou Groq.'
+            'error' => 'Aucune clé API configurée dans proxy.php. Renseignez votre clé gratuite Google AI Studio ou Groq.'
         ]);
         exit;
     }
@@ -453,88 +561,51 @@ if ($action === 'ai' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $expectJson      = !empty($payload['expectJson']);
     $useGoogleSearch = !empty($payload['useGoogleSearch']);
 
-    if ($ACTIVE_PROVIDER === 'groq') {
-        $endpoint = 'https://api.groq.com/openai/v1/chat/completions';
-        $apiBody = [
-            'model'       => $GROQ_MODEL,
-            'messages'    => [
-                ['role' => 'system', 'content' => $systemPrompt],
-                ['role' => 'user', 'content' => $userPrompt]
-            ],
-            'temperature' => 0.3
-        ];
-        if ($expectJson) {
-            $apiBody['response_format'] = ['type' => 'json_object'];
+    $runProvider = static function (string $prov) use ($GEMINI_API_KEY, $GEMINI_MODEL, $GROQ_API_KEY, $GROQ_MODEL, $systemPrompt, $userPrompt, $expectJson, $useGoogleSearch): array {
+        if ($prov === 'groq') {
+            return executeGroqRequest($GROQ_API_KEY, $GROQ_MODEL, $systemPrompt, $userPrompt, $expectJson);
         }
+        return executeGeminiRequest($GEMINI_API_KEY, $GEMINI_MODEL, $systemPrompt, $userPrompt, $expectJson, $useGoogleSearch);
+    };
 
-        $ch = curl_init($endpoint);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => json_encode($apiBody),
-            CURLOPT_TIMEOUT        => 35,
-            CURLOPT_HTTPHEADER     => [
-                'Content-Type: application/json',
-                'Authorization: Bearer ' . $GROQ_API_KEY
-            ]
-        ]);
+    $primaryResult = ['ok' => false, 'text' => '', 'httpCode' => 500, 'error' => 'Clé principale non renseignée'];
 
-        $response = curl_exec($ch);
-        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+    if ($hasPrimaryKey) {
+        $primaryResult = $runProvider($primary);
+        if ($primaryResult['ok']) {
+            echo json_encode([
+                'text'              => $primaryResult['text'],
+                'providerUsed'      => $primary,
+                'modelUsed'         => $primary === 'groq' ? $GROQ_MODEL : $GEMINI_MODEL,
+                'failoverTriggered' => false
+            ]);
+            exit;
+        }
+    }
 
-        $decoded = $response ? json_decode($response, true) : null;
-        if ($httpCode !== 200 || empty($decoded['choices'][0]['message']['content'])) {
-            $msg = $decoded['error']['message'] ?? ('Erreur API Groq HTTP ' . $httpCode);
-            http_response_code($httpCode ?: 502);
-            echo json_encode(['error' => $msg]);
+    // Bascule automatique sur le fournisseur secondaire (HTTP 429 quota, HTTP 403 projet restreint, 503 ou réseau)
+    if ($ENABLE_AI_FAILOVER && $hasSecondaryKey) {
+        $secondaryResult = $runProvider($secondary);
+        if ($secondaryResult['ok']) {
+            echo json_encode([
+                'text'              => $secondaryResult['text'],
+                'providerUsed'      => $secondary,
+                'modelUsed'         => $secondary === 'groq' ? $GROQ_MODEL : $GEMINI_MODEL,
+                'failoverTriggered' => true,
+                'primaryError'      => $primaryResult['error']
+            ]);
             exit;
         }
 
-        echo json_encode(['text' => $decoded['choices'][0]['message']['content']]);
+        http_response_code($secondaryResult['httpCode'] ?: 502);
+        echo json_encode([
+            'error' => "Échec sur {$primary} ({$primaryResult['error']}) et sur le secours {$secondary} ({$secondaryResult['error']})."
+        ]);
         exit;
     }
 
-    $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$GEMINI_MODEL}:generateContent?key=" . urlencode($GEMINI_API_KEY);
-    $apiBody = [
-        'contents' => [
-            ['parts' => [['text' => $userPrompt]]]
-        ],
-        'systemInstruction' => [
-            'parts' => [['text' => $systemPrompt]]
-        ]
-    ];
-
-    if ($useGoogleSearch) {
-        $apiBody['tools'] = [['google_search' => new stdClass()]];
-    } elseif ($expectJson) {
-        $apiBody['generationConfig'] = ['responseMimeType' => 'application/json'];
-    }
-
-    $ch = curl_init($endpoint);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST           => true,
-        CURLOPT_POSTFIELDS     => json_encode($apiBody),
-        CURLOPT_TIMEOUT        => 35,
-        CURLOPT_HTTPHEADER     => ['Content-Type: application/json']
-    ]);
-
-    $response = curl_exec($ch);
-    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    $decoded = $response ? json_decode($response, true) : null;
-    $text = $decoded['candidates'][0]['content']['parts'][0]['text'] ?? '';
-
-    if ($httpCode !== 200 || $text === '') {
-        $msg = $decoded['error']['message'] ?? ('Erreur API Gemini HTTP ' . $httpCode);
-        http_response_code($httpCode ?: 502);
-        echo json_encode(['error' => $msg]);
-        exit;
-    }
-
-    echo json_encode(['text' => $text]);
+    http_response_code($primaryResult['httpCode'] ?: 502);
+    echo json_encode(['error' => $primaryResult['error']]);
     exit;
 }
 
@@ -643,4 +714,4 @@ if ($action === 'send_report' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') 
 }
 
 http_response_code(400);
-echo json_encode(['error' => 'Action non reconnue. Mettez à jour proxy.php sur votre serveur avec la version V2.3.']);
+echo json_encode(['error' => 'Action non reconnue. Mettez à jour proxy.php sur votre serveur avec la version V2.4.1.']);

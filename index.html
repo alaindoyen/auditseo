@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SEO & GEO Studio IA — Suite d'Audit SEO, AEO & Technique</title>
+  <title>SEO & GEO Studio IA — Suite d'Audit SEO, AEO & Technique (V2.4)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
 
-  <!-- Toast Notification Container (z-[100] pour passer devant les modales z-50) -->
+  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- AI Provider Configuration Modal -->
@@ -51,7 +51,7 @@
           </div>
           <div>
             <h3 class="text-base font-bold">Moteur IA & Fournisseurs Gratuits</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">100 % gratuit par défaut ou avec votre propre clé gratuite</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Failover automatique Gemini ↔ Groq sur serveur ou clé locale</p>
           </div>
         </div>
         <button onclick="closeSettingsModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -63,7 +63,7 @@
         <div>
           <label class="block font-semibold mb-1.5">Fournisseur IA actif</label>
           <select id="ai-provider-select" onchange="onProviderChange()" class="w-full rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="proxy_php">Relais Serveur sowaz.fr (proxy.php — Clé API masquée côté serveur)</option>
+            <option value="proxy_php">Relais Serveur sowaz.fr (proxy.php V2.4 — Failover Gemini ↔ Groq)</option>
             <option value="gemini_builtin">Gemini IA Intégré (Aperçu Chat — Zéro configuration)</option>
             <option value="gemini_custom">Google AI Studio — Clé API Gratuite Navigateur (gemini-3.5-flash-lite)</option>
             <option value="groq">Groq Cloud — Tier Gratuit Navigateur (llama-3.3-70b-versatile)</option>
@@ -73,7 +73,7 @@
 
         <div id="proxy-php-status-box" class="hidden space-y-2.5 p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">État du relais ./proxy.php</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">État du relais ./proxy.php (V2.4)</span>
             <button type="button" onclick="detectServerProxy(true)" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
               Tester proxy.php
             </button>
@@ -82,9 +82,9 @@
             Vérification de la présence de <code>proxy.php</code> sur votre hébergement...
           </p>
           <div class="text-xs text-slate-500 dark:text-slate-400">
-            Clés 100 % gratuites sans carte bancaire :
+            Renseignez les 2 clés gratuites dans <code>proxy.php</code> pour activer la bascule automatique (Failover) :
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-500 font-semibold hover:underline">Google AI Studio</a>
-            ou
+            +
             <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-indigo-500 font-semibold hover:underline">Groq Cloud</a>.
           </div>
         </div>
@@ -178,7 +178,6 @@
           </label>
         </div>
 
-        <!-- Zone d'affichage direct des erreurs ou confirmations d'envoi dans la modale -->
         <div id="export-modal-status" class="hidden p-3.5 rounded-xl text-xs leading-relaxed border"></div>
       </div>
 
@@ -206,7 +205,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-extrabold tracking-tight text-base sm:text-lg">SEO & GEO Studio</span>
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/15 text-indigo-500 border border-indigo-500/25">V2.3</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/15 text-indigo-500 border border-indigo-500/25">V2.4</span>
             <a href="https://sowaz.fr" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-500 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 transition">
               par sowaz.fr
             </a>
@@ -293,20 +292,20 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
               Options Sitemap & Silos :
             </span>
-            <select id="audit-scope-select" class="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="deep_silos" selected>Audit Complet : Page + Sitemap XML + Silos Services & Villes</option>
+            <select id="audit-scope-select" onchange="onAuditScopeChange()" class="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="single_page" selected>1 page uniquement (Rapide)</option>
               <option value="sitemap_only">Page cible + Cartographie Sitemap XML (sans crawl secondaire)</option>
-              <option value="single_page">Page unique uniquement (Rapide)</option>
+              <option value="deep_silos">Audit Complet : Page + Sitemap XML + Silos Services & Villes</option>
             </select>
           </div>
 
           <div class="flex flex-wrap items-center gap-4 text-slate-600 dark:text-slate-300">
             <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input id="opt-parse-sitemap" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <input id="opt-parse-sitemap" type="checkbox" onchange="onSiloCheckboxChange()" class="rounded text-indigo-600 focus:ring-indigo-500" />
               <span>Explorer <code class="font-mono text-indigo-500">sitemap.xml</code> (Silos Services / Villes)</span>
             </label>
             <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input id="opt-sample-silos" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <input id="opt-sample-silos" type="checkbox" onchange="onSiloCheckboxChange()" class="rounded text-indigo-600 focus:ring-indigo-500" />
               <span>Échantillonner 1 page Service + 1 page Ville</span>
             </label>
           </div>
@@ -398,7 +397,6 @@
     <!-- ===================================================================== -->
     <div id="tab-overview" class="tab-panel space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Global Score Card -->
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Score de Santé Global</span>
           <div class="relative w-36 h-36 flex items-center justify-center">
@@ -415,7 +413,6 @@
           <p id="audited-url-display" class="mt-1 text-xs font-mono text-slate-400 truncate max-w-full">Entrez une URL ou chargez la démo</p>
         </div>
 
-        <!-- 6 Sub-scores Breakdown -->
         <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-bold">Diagnostic Multi-Agents (6 Piliers)</h2>
@@ -491,7 +488,6 @@
         </div>
       </div>
 
-      <!-- Prioritized Action Plan -->
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -597,7 +593,6 @@
         </div>
       </div>
 
-      <!-- Architecture Sitemap XML & Silos Sémantiques (Services & Villes) -->
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -880,7 +875,7 @@
   <!-- Footer Credit -->
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 mt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
     <div class="flex items-center gap-2">
-      <span class="font-semibold text-slate-700 dark:text-slate-300">SEO & GEO Studio IA</span>
+      <span class="font-semibold text-slate-700 dark:text-slate-300">SEO & GEO Studio IA (V2.4)</span>
       <span>•</span>
       <span>Suite d'audit SEO technique, Sitemap, Schema.org & GEO</span>
     </div>
@@ -895,17 +890,19 @@
 
   <script>
     // =========================================================================
-    // 1. STATE & AI PROVIDERS CONFIGURATION
+    // 1. STATE & AI PROVIDERS CONFIGURATION (V2.4 WITH FAILOVER SUPPORT)
     // =========================================================================
     const apiKey = ""; // Environnement Gemini intégré gratuit (fourni automatiquement à l'exécution)
 
     const SERVER_PROXY = {
       available: false,
       hasKey: false,
+      failoverEnabled: false,
       mailReady: false,
       mailMode: 'php_mail',
       provider: 'gemini',
-      model: 'gemini-3.5-flash-lite'
+      model: 'gemini-3.5-flash-lite',
+      secondaryModel: 'llama-3.3-70b-versatile'
     };
 
     const AI_SETTINGS = {
@@ -933,7 +930,6 @@
       competitorData: null
     };
 
-    // Load saved settings from localStorage
     try {
       const saved = localStorage.getItem('sowaz_seo_ai_settings_v2');
       if (saved) {
@@ -942,16 +938,13 @@
           AI_SETTINGS.provider = parsed.provider || 'gemini_builtin';
           AI_SETTINGS.apiKey = parsed.apiKey || '';
           let savedModel = parsed.model || 'gemini-3.5-flash-lite';
-          // Migration automatique si l'ancien modèle gemini-2.5-flash était en cache
           if (savedModel.includes('2.5-flash')) {
             savedModel = 'gemini-3.5-flash-lite';
           }
           AI_SETTINGS.model = savedModel;
         }
       }
-    } catch (e) {
-      // Ignore storage access errors in restricted iframes
-    }
+    } catch (e) {}
 
     // =========================================================================
     // 2. UI HELPERS, MODALS & THEME
@@ -990,6 +983,40 @@
 
     function toggleTheme() {
       document.documentElement.classList.toggle('dark');
+    }
+
+    function onAuditScopeChange() {
+      const scope = document.getElementById('audit-scope-select')?.value || 'single_page';
+      const cbSitemap = document.getElementById('opt-parse-sitemap');
+      const cbSample = document.getElementById('opt-sample-silos');
+      if (!cbSitemap || !cbSample) return;
+
+      if (scope === 'single_page') {
+        cbSitemap.checked = false;
+        cbSample.checked = false;
+      } else if (scope === 'sitemap_only') {
+        cbSitemap.checked = true;
+        cbSample.checked = false;
+      } else {
+        cbSitemap.checked = true;
+        cbSample.checked = true;
+      }
+    }
+
+    function onSiloCheckboxChange() {
+      const scopeSelect = document.getElementById('audit-scope-select');
+      const cbSitemap = document.getElementById('opt-parse-sitemap');
+      const cbSample = document.getElementById('opt-sample-silos');
+      if (!scopeSelect || !cbSitemap || !cbSample) return;
+
+      if (cbSample.checked) {
+        cbSitemap.checked = true;
+        scopeSelect.value = 'deep_silos';
+      } else if (cbSitemap.checked) {
+        scopeSelect.value = 'sitemap_only';
+      } else {
+        scopeSelect.value = 'single_page';
+      }
     }
 
     function switchInputMode(mode) {
@@ -1076,18 +1103,23 @@
         if (data && data.ok === true) {
           SERVER_PROXY.available = true;
           SERVER_PROXY.hasKey = Boolean(data.hasKey);
+          SERVER_PROXY.failoverEnabled = Boolean(data.failoverEnabled);
           SERVER_PROXY.mailReady = Boolean(data.mailReady);
           SERVER_PROXY.mailMode = data.mailMode || 'php_mail';
           SERVER_PROXY.provider = data.provider || 'gemini';
           SERVER_PROXY.model = data.model || 'gemini-3.5-flash-lite';
+          SERVER_PROXY.secondaryModel = data.secondaryModel || 'llama-3.3-70b-versatile';
 
           if (SERVER_PROXY.hasKey) {
             AI_SETTINGS.provider = 'proxy_php';
           }
 
           if (statusText) {
+            const failoverBadge = SERVER_PROXY.failoverEnabled
+              ? `<span class="text-cyan-500 font-bold">• Failover actif (${escapeHtml(SERVER_PROXY.secondaryModel)})</span>`
+              : `<span class="text-slate-400">• Failover secours non renseigné</span>`;
             statusText.innerHTML = SERVER_PROXY.hasKey
-              ? `<span class="text-emerald-500 font-bold">Connecté :</span> proxy.php actif (${escapeHtml(SERVER_PROXY.provider)} / ${escapeHtml(SERVER_PROXY.model)}) • E-mail : <strong>${escapeHtml(SERVER_PROXY.mailMode)}</strong>.`
+              ? `<span class="text-emerald-500 font-bold">Connecté :</span> proxy.php actif (${escapeHtml(SERVER_PROXY.provider)} / ${escapeHtml(SERVER_PROXY.model)}) ${failoverBadge} • E-mail : <strong>${escapeHtml(SERVER_PROXY.mailMode)}</strong>.`
               : `<span class="text-amber-500 font-bold">proxy.php détecté</span> mais la clé API n'est pas encore renseignée dans <code>proxy.php</code>.`;
           }
 
@@ -1116,8 +1148,12 @@
       const label = document.getElementById('active-provider-label');
       if (!label) return;
 
+      const proxyLabel = SERVER_PROXY.failoverEnabled
+        ? `Serveur sowaz.fr (${SERVER_PROXY.model} + Failover)`
+        : `Serveur sowaz.fr (${SERVER_PROXY.model})`;
+
       const labels = {
-        proxy_php: `Serveur sowaz.fr (${SERVER_PROXY.model})`,
+        proxy_php: proxyLabel,
         gemini_builtin: 'Gemini IA Intégré',
         gemini_custom: `Google AI Studio (${AI_SETTINGS.model || 'gemini-3.5-flash-lite'})`,
         groq: `Groq (${AI_SETTINGS.model || 'llama-3.3-70b-versatile'})`,
@@ -1260,7 +1296,6 @@
     async function fetchUrlHtml(targetUrl) {
       let blocked403 = false;
 
-      // 1. Relais serveur PHP sowaz.fr si présent
       if (SERVER_PROXY.available) {
         try {
           const res = await fetchWithBackoff(`./proxy.php?action=fetch&url=${encodeURIComponent(targetUrl)}`, { timeoutMs: 16000 }, 1);
@@ -1275,7 +1310,6 @@
         } catch (e) {}
       }
 
-      // 2. Lecture directe CORS (si le site cible autorise Access-Control-Allow-Origin)
       try {
         const res = await fetchWithBackoff(targetUrl, { timeoutMs: 8000 }, 0);
         if (res.status === 403 || res.status === 429) blocked403 = true;
@@ -1287,7 +1321,6 @@
         }
       } catch (e) {}
 
-      // 3. Relais AllOrigins
       try {
         const res = await fetchWithBackoff(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, { timeoutMs: 14000 }, 1);
         if (res.ok) {
@@ -1302,7 +1335,6 @@
         }
       } catch (e) {}
 
-      // 4. Relais CodeTabs
       try {
         const res = await fetchWithBackoff(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, { timeoutMs: 12000 }, 0);
         if (res.status === 403 || res.status === 429) blocked403 = true;
@@ -1314,7 +1346,6 @@
         }
       } catch (e) {}
 
-      // 5. Fallback Jina Reader (Rendu JS Markdown)
       try {
         const jinaUrl = `https://r.jina.ai/${targetUrl}`;
         const res = await fetchWithBackoff(jinaUrl, {
@@ -1353,7 +1384,6 @@
     }
 
     async function fetchPlainTextResource(targetUrl) {
-      // 1. Relais serveur PHP
       if (SERVER_PROXY.available) {
         try {
           const res = await fetchWithBackoff(`./proxy.php?action=fetch&url=${encodeURIComponent(targetUrl)}`, { timeoutMs: 10000 }, 0);
@@ -1364,7 +1394,6 @@
         } catch (e) {}
       }
 
-      // 2. Lecture directe CORS
       try {
         const res = await fetchWithBackoff(targetUrl, { timeoutMs: 6000 }, 0);
         if (res.ok) {
@@ -1375,7 +1404,6 @@
         }
       } catch (e) {}
 
-      // 3. AllOrigins (gère le Base64 sur text/plain et application/xml)
       try {
         const res = await fetchWithBackoff(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, { timeoutMs: 10000 }, 0);
         if (res.ok) {
@@ -1388,7 +1416,6 @@
         }
       } catch (e) {}
 
-      // 4. CodeTabs
       try {
         const res = await fetchWithBackoff(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, { timeoutMs: 9000 }, 0);
         if (res.ok) {
@@ -1439,7 +1466,6 @@
         const parser = new DOMParser();
         const xmlDoc = parser.parseFromString(sitemapContent, 'application/xml');
 
-        // Sitemap Index support (<sitemapindex>)
         const childSitemaps = Array.from(xmlDoc.querySelectorAll('sitemap > loc')).map(el => el.textContent.trim()).slice(0, 2);
         if (childSitemaps.length > 0) {
           for (const childUrl of childSitemaps) {
@@ -1545,7 +1571,6 @@
       const ogDesc = (doc.querySelector('meta[property="og:description"]')?.getAttribute('content') || '').trim();
       const viewport = (doc.querySelector('meta[name="viewport"]')?.getAttribute('content') || '').trim();
 
-      // Headings H1-H6
       const headings = [];
       const h1List = [];
       doc.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(el => {
@@ -1557,7 +1582,6 @@
         }
       });
 
-      // Images & Alt
       const images = [];
       let missingAltCount = 0;
       doc.querySelectorAll('img').forEach(img => {
@@ -1568,7 +1592,6 @@
         images.push({ src, alt: alt || '', hasAlt });
       });
 
-      // Links
       let internalLinks = 0;
       let externalLinks = 0;
       let targetHost = '';
@@ -1588,7 +1611,6 @@
         }
       });
 
-      // JSON-LD Schemas
       const schemas = [];
       doc.querySelectorAll('script[type="application/ld+json"]').forEach(script => {
         const raw = script.textContent.trim();
@@ -1609,7 +1631,6 @@
         }
       });
 
-      // Clean Body Text & Word Count
       const bodyClone = doc.body ? doc.body.cloneNode(true) : null;
       if (bodyClone) {
         bodyClone.querySelectorAll('script, style, noscript, svg').forEach(el => el.remove());
@@ -1617,7 +1638,6 @@
       const cleanText = (bodyClone?.textContent || '').replace(/\s+/g, ' ').trim();
       const words = cleanText ? cleanText.split(/\s+/).filter(w => w.length > 1) : [];
 
-      // NAP Extraction
       const phoneMatches = [...new Set((cleanText.match(/(?:\+33|0)\s*[1-9](?:[\s.-]*\d{2}){4}/g) || []).map(p => p.trim()))];
       const emailMatches = [...new Set((cleanText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []).map(e => e.toLowerCase()))];
       const postalMatches = [...new Set(cleanText.match(/\b\d{5}\s+[A-ZÉÈÊÀÂÎÔÛÇ][a-zA-Zéèêëàâäîïôöùûüç-]+/g) || [])];
@@ -1651,7 +1671,7 @@
     }
 
     // =========================================================================
-    // 6. AI CLIENT (PROXY PHP / GEMINI BUILTIN / GOOGLE AI STUDIO / GROQ / OR)
+    // 6. AI CLIENT (PROXY PHP V2.4 FAILOVER / GEMINI / GROQ / OPENROUTER)
     // =========================================================================
     function extractJsonFromText(rawText) {
       const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
@@ -1670,17 +1690,20 @@
     async function callAI({ systemPrompt, userPrompt, expectJson = false, useGoogleSearch = false }) {
       const provider = AI_SETTINGS.provider;
 
-      // 1. Relais serveur PHP sowaz.fr
+      // 1. Relais serveur PHP sowaz.fr (avec bascule automatique Failover V2.4)
       if (provider === 'proxy_php' && SERVER_PROXY.available) {
         const res = await fetchWithBackoff('./proxy.php?action=ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ systemPrompt, userPrompt, expectJson, useGoogleSearch }),
-          timeoutMs: 40000
+          timeoutMs: 45000
         }, 1);
         const data = await res.json();
         if (!res.ok || data.error) {
           throw new Error(data.error || `Erreur relais serveur HTTP ${res.status}`);
+        }
+        if (data.failoverTriggered) {
+          showToast(`Quota principal atteint — bascule automatique sur ${data.providerUsed} (${data.modelUsed}) réussie !`, 'info');
         }
         return data.text || '';
       }
@@ -1861,16 +1884,14 @@
 
         APP_STATE.domMetrics = domMetrics;
 
-        // Step 2: PageSpeed, Root files & Sitemap Silos
         setAuditProgress(42, 'Analyse PageSpeed Insights, fichiers racine & silos Sitemap XML...', 2);
         let originUrl = '';
         try {
           originUrl = new URL(targetUrl).origin;
         } catch (e) {}
 
-        const scope = document.getElementById('audit-scope-select')?.value || 'deep_silos';
-        const parseSitemapOpt = document.getElementById('opt-parse-sitemap')?.checked ?? true;
-        const sampleSilosOpt = (document.getElementById('opt-sample-silos')?.checked ?? true) && scope === 'deep_silos';
+        const parseSitemapOpt = document.getElementById('opt-parse-sitemap')?.checked ?? false;
+        const sampleSilosOpt = document.getElementById('opt-sample-silos')?.checked ?? false;
 
         const [psiData, rootFiles] = await Promise.all([
           APP_STATE.inputMode === 'url' ? fetchPageSpeedInsights(targetUrl) : Promise.resolve(null),
@@ -1880,7 +1901,7 @@
         APP_STATE.psiData = psiData;
         APP_STATE.rootFiles = rootFiles;
 
-        if (parseSitemapOpt && scope !== 'single_page' && rootFiles.sitemap?.exists) {
+        if (parseSitemapOpt && rootFiles.sitemap?.exists) {
           setAuditProgress(58, 'Cartographie des silos Services & Villes depuis sitemap.xml...', 2);
           APP_STATE.sitemapData = await parseSitemapAndSilos(originUrl, rootFiles.sitemap.content, sampleSilosOpt);
         } else {
@@ -1901,7 +1922,6 @@
           );
         }
 
-        // Step 3: Multi-Agent AI Analysis
         setAuditProgress(75, 'Exécution des agents SEO Technique, GEO/AEO, Schema.org & E-E-A-T...', 3);
 
         const systemPrompt = `Tu es une équipe d'experts seniors en SEO technique, GEO (Generative Engine Optimization / AI Search), Schema.org JSON-LD, E-E-A-T et SEO local.
@@ -2031,7 +2051,6 @@ ${JSON.stringify(auditContext)}`;
       const dom = APP_STATE.domMetrics;
       if (!audit || !dom) return;
 
-      // Global Score Ring
       const score = Math.max(0, Math.min(100, Number(audit.globalScore) || 0));
       const circumference = 326.7;
       const offset = circumference - (score / 100) * circumference;
@@ -2045,7 +2064,6 @@ ${JSON.stringify(auditContext)}`;
       document.getElementById('audit-extraction-badge').textContent = dom.sourceMode;
       document.getElementById('executive-summary-text').textContent = audit.executiveSummary || '';
 
-      // 6 Subscores
       const subs = audit.subscores || {};
       const mapSub = [
         ['tech', subs.technical ?? 75],
@@ -2063,16 +2081,13 @@ ${JSON.stringify(auditContext)}`;
         if (elBar) elBar.style.width = `${clamped}%`;
       });
 
-      // Action Plan
       renderActionPlan('ALL');
 
-      // SERP Preview
       document.getElementById('serp-preview-url').textContent = dom.url;
       document.getElementById('serp-preview-title').textContent = dom.title || '(Aucune balise <title> détectée)';
       document.getElementById('serp-preview-desc').textContent = dom.metaDesc || '(Aucune balise <meta name="description"> détectée — Google générera un extrait automatique).';
       document.getElementById('serp-length-badge').textContent = `Title: ${dom.title.length} car. | Meta: ${dom.metaDesc.length} car.`;
 
-      // PageSpeed / CWV
       const psi = APP_STATE.psiData;
       document.getElementById('psi-status-badge').textContent = psi ? 'Lighthouse Mobile OK' : 'Non disponible';
       document.getElementById('cwv-perf').textContent = psi ? `${psi.perfScore}/100` : '--';
@@ -2082,7 +2097,6 @@ ${JSON.stringify(auditContext)}`;
       document.getElementById('cwv-fcp').textContent = psi ? psi.fcp : '--';
       document.getElementById('cwv-tbt').textContent = psi ? psi.tbt : '--';
 
-      // Technical Checklist
       const checks = [
         { label: 'Balise <title> (30–65 car.)', ok: dom.title.length >= 20 && dom.title.length <= 70, val: `${dom.title.length} caractères` },
         { label: 'Meta Description (120–165 car.)', ok: dom.metaDesc.length >= 100 && dom.metaDesc.length <= 170, val: `${dom.metaDesc.length} caractères` },
@@ -2105,7 +2119,6 @@ ${JSON.stringify(auditContext)}`;
         </div>
       `).join('');
 
-      // Headings Tree
       document.getElementById('headings-count-badge').textContent = `${dom.headings.length} titre(s)`;
       document.getElementById('headings-tree-list').innerHTML = dom.headings.length > 0
         ? dom.headings.map(h => {
@@ -2116,7 +2129,6 @@ ${JSON.stringify(auditContext)}`;
           }).join('')
         : '<p class="text-slate-400 font-sans">Aucune balise H1–H6 détectée.</p>';
 
-      // Images Audit
       document.getElementById('images-alt-badge').textContent = `${dom.images.length} img (${dom.missingAltCount} sans alt)`;
       document.getElementById('images-audit-list').innerHTML = dom.images.length > 0
         ? dom.images.slice(0, 25).map(img => `
@@ -2129,7 +2141,6 @@ ${JSON.stringify(auditContext)}`;
         `).join('')
         : '<p class="text-slate-400">Aucune balise &lt;img&gt; détectée.</p>';
 
-      // Sitemap & Silos View
       const sm = APP_STATE.sitemapData;
       document.getElementById('sitemap-total-badge').textContent = `${sm.totalUrls} URL(s) indexée(s)`;
       document.getElementById('silo-services-count').textContent = sm.silos.services.length;
@@ -2158,7 +2169,6 @@ ${JSON.stringify(auditContext)}`;
         document.getElementById('sitemap-silos-details').innerHTML = '<p class="text-slate-400">Aucune URL extraite depuis sitemap.xml (fichier non détecté ou option désactivée).</p>';
       }
 
-      // GEO & AEO Tab
       document.getElementById('geo-score-badge').textContent = `${subs.geo ?? 70}/100`;
       const rf = APP_STATE.rootFiles;
       document.getElementById('badge-root-robots').textContent = `/robots.txt : ${rf.robots.exists ? 'OK' : 'Non détecté'}`;
@@ -2177,7 +2187,6 @@ ${JSON.stringify(auditContext)}`;
         </div>
       `).join('');
 
-      // AI Bots Matrix
       const bots = [
         { ua: 'GPTBot', vendor: 'OpenAI', role: 'Entraînement modèles GPT' },
         { ua: 'OAI-SearchBot', vendor: 'OpenAI', role: 'Citations en direct ChatGPT Search' },
@@ -2208,7 +2217,6 @@ ${JSON.stringify(auditContext)}`;
       document.getElementById('llms-txt-output').value = audit.generatedLlmsTxt || '';
       document.getElementById('robots-txt-output').value = audit.generatedRobotsTxt || '';
 
-      // Schema.org Tab
       document.getElementById('detected-schema-count').textContent = `${dom.schemas.length} schéma(s)`;
       document.getElementById('detected-schemas-list').innerHTML = dom.schemas.length > 0
         ? dom.schemas.map(s => `
@@ -2222,7 +2230,6 @@ ${JSON.stringify(auditContext)}`;
         `).join('')
         : '<p class="text-slate-400">Aucun balisage JSON-LD détecté sur cette page. Utilisez le générateur à droite pour en créer un.</p>';
 
-      // Content & EEAT Tab
       const eeat = audit.eeat || {};
       document.getElementById('eeat-score-badge').textContent = `${eeat.score ?? subs.content ?? 75}/100`;
       document.getElementById('eeat-exp').textContent = eeat.experience || '--';
@@ -2230,7 +2237,6 @@ ${JSON.stringify(auditContext)}`;
       document.getElementById('eeat-auth').textContent = eeat.authority || '--';
       document.getElementById('eeat-trust').textContent = eeat.trust || '--';
 
-      // Local SEO Tab
       document.getElementById('local-score-badge').textContent = `${subs.local ?? 75}/100`;
       document.getElementById('nap-phones').textContent = dom.nap.phones.length ? dom.nap.phones.join(' • ') : 'Aucun numéro détecté';
       document.getElementById('nap-emails').textContent = dom.nap.emails.length ? dom.nap.emails.join(' • ') : 'Aucun e-mail détecté';
@@ -2526,7 +2532,7 @@ ${JSON.stringify(auditContext)}`;
       const subs = audit.subscores || {};
       const lines = [
         `# Rapport d'Audit SEO, Sitemap & GEO — ${dom.url}`,
-        `> Généré le ${new Date().toLocaleDateString('fr-FR')} via **SEO & GEO Studio IA** — Propulsé par [sowaz.fr](https://sowaz.fr)`,
+        `> Généré le ${new Date().toLocaleDateString('fr-FR')} via **SEO & GEO Studio IA (V2.4)** — Propulsé par [sowaz.fr](https://sowaz.fr)`,
         ``,
         `**Score Global : ${audit.globalScore}/100** — *${audit.verdict || ''}*`,
         ``
