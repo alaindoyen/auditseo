@@ -1,0 +1,3025 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO & GEO Studio IA — Suite d'Audit SEO, AEO & Technique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+    .score-ring { transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+  <!-- Toast Notification Container (z-[100] pour passer devant les modales z-50) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- AI Provider Configuration Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold">Moteur IA & Fournisseurs Gratuits</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">100 % gratuit par défaut ou avec votre propre clé gratuite</p>
+          </div>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-sm">
+        <div>
+          <label class="block font-semibold mb-1.5">Fournisseur IA actif</label>
+          <select id="ai-provider-select" onchange="onProviderChange()" class="w-full rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="proxy_php">Relais Serveur sowaz.fr (proxy.php — Clé API masquée côté serveur)</option>
+            <option value="gemini_builtin">Gemini IA Intégré (Aperçu Chat — Zéro configuration)</option>
+            <option value="gemini_custom">Google AI Studio — Clé API Gratuite Navigateur (gemini-3.5-flash-lite)</option>
+            <option value="groq">Groq Cloud — Tier Gratuit Navigateur (llama-3.3-70b-versatile)</option>
+            <option value="openrouter">OpenRouter — Modèles :free (deepseek / llama / gemma)</option>
+          </select>
+        </div>
+
+        <div id="proxy-php-status-box" class="hidden space-y-2.5 p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">État du relais ./proxy.php</span>
+            <button type="button" onclick="detectServerProxy(true)" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+              Tester proxy.php
+            </button>
+          </div>
+          <p id="proxy-php-status-text" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Vérification de la présence de <code>proxy.php</code> sur votre hébergement...
+          </p>
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            Clés 100 % gratuites sans carte bancaire :
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-500 font-semibold hover:underline">Google AI Studio</a>
+            ou
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-indigo-500 font-semibold hover:underline">Groq Cloud</a>.
+          </div>
+        </div>
+
+        <div id="custom-api-fields" class="hidden space-y-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Clé API (Stockée uniquement dans votre navigateur)</label>
+            <input id="custom-api-key" type="password" placeholder="Collez votre clé gratuite ici..." class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Identifiant du modèle</label>
+            <input id="custom-model-name" type="text" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <p id="provider-help-text" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 px-6 py-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-200 dark:border-slate-800">
+        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">Annuler</button>
+        <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Selection Modal (.MD & .PDF sent by Email only) -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold">Recevoir le Rapport d'Audit par E-mail</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Choisissez les analyses à inclure et renseignez votre e-mail</p>
+          </div>
+        </div>
+        <button onclick="closeExportModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 space-y-1.5">
+          <label for="export-recipient-email" class="block text-xs font-bold text-indigo-600 dark:text-indigo-300">
+            Adresse e-mail de réception <span class="text-rose-500">*</span>
+          </label>
+          <input id="export-recipient-email" type="email" required placeholder="votre.nom@entreprise.fr" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Le rapport complet (.MD ou .PDF) n'est pas téléchargeable directement : il est expédié instantanément à cette adresse.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-500 dark:text-slate-400">Sections disponibles (7 modules)</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleAllExportSections(true)" class="text-indigo-500 hover:underline font-semibold">Tout cocher</button>
+            <span class="text-slate-400">•</span>
+            <button type="button" onclick="toggleAllExportSections(false)" class="text-slate-500 hover:underline font-semibold">Tout décocher</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2 text-xs max-h-60 overflow-y-auto pr-1">
+          <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/40">
+            <input type="checkbox" class="export-section-cb rounded text-indigo-600 focus:ring-indigo-500" value="overview" checked />
+            <span class="font-semibold">1. Audit Global, Sous-Scores & Plan d'Action Priorisé</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/40">
+            <input type="checkbox" class="export-section-cb rounded text-indigo-600 focus:ring-indigo-500" value="technical" checked />
+            <span class="font-semibold">2. SEO Technique, Core Web Vitals, Sitemap & Silos Services/Villes</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/40">
+            <input type="checkbox" class="export-section-cb rounded text-indigo-600 focus:ring-indigo-500" value="geo" checked />
+            <span class="font-semibold">3. GEO & AEO (IA Search, Crawlers IA, robots.txt & llms.txt)</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/40">
+            <input type="checkbox" class="export-section-cb rounded text-indigo-600 focus:ring-indigo-500" value="schema" checked />
+            <span class="font-semibold">4. Données Structurées Schema.org JSON-LD</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/40">
+            <input type="checkbox" class="export-section-cb rounded text-indigo-600 focus:ring-indigo-500" value="content" checked />
+            <span class="font-semibold">5. Contenu, Critères E-E-A-T & Cocon Sémantique</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/40">
+            <input type="checkbox" class="export-section-cb rounded text-indigo-600 focus:ring-indigo-500" value="local" checked />
+            <span class="font-semibold">6. SEO Local, Cohérence NAP & Google Business Profile</span>
+          </label>
+          <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/40">
+            <input type="checkbox" class="export-section-cb rounded text-indigo-600 focus:ring-indigo-500" value="competitor" checked />
+            <span class="font-semibold">7. Comparateur Concurrent (si analysé)</span>
+          </label>
+        </div>
+
+        <!-- Zone d'affichage direct des erreurs ou confirmations d'envoi dans la modale -->
+        <div id="export-modal-status" class="hidden p-3.5 rounded-xl text-xs leading-relaxed border"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2.5 px-6 py-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-200 dark:border-slate-800">
+        <button type="button" onclick="closeExportModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">Annuler</button>
+        <button id="btn-send-md-email" type="button" onclick="sendAuditReportByEmail('md')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 shadow-sm flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <span>Recevoir le .MD par e-mail</span>
+        </button>
+        <button id="btn-send-pdf-email" type="button" onclick="sendAuditReportByEmail('pdf')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <span>Recevoir le .PDF par e-mail</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 flex items-center justify-center text-white font-extrabold shadow-lg shadow-indigo-500/20">
+          S
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-base sm:text-lg">SEO & GEO Studio</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/15 text-indigo-500 border border-indigo-500/25">V2.3</span>
+            <a href="https://sowaz.fr" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-500 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 transition">
+              par sowaz.fr
+            </a>
+          </div>
+          <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400">Audit Multi-Agents • SEO Technique • Sitemap & Silos • GEO / AEO • Schema.org</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openSettingsModal()" id="provider-badge-btn" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-medium transition" title="Configurer le modèle IA gratuit">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="active-provider-label" class="hidden md:inline">Gemini IA Intégré</span>
+          <span class="md:hidden">IA</span>
+        </button>
+
+        <button onclick="openExportModal()" id="btn-export-md" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition" title="Recevoir le rapport Markdown (.md) par e-mail">
+          <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <span>.MD</span>
+        </button>
+
+        <button onclick="openExportModal()" id="btn-export-pdf" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/10 hover:bg-indigo-600/20 text-xs font-semibold text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 transition" title="Recevoir le rapport PDF (.pdf) par e-mail">
+          <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <span>.PDF</span>
+        </button>
+
+        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" title="Changer le thème clair/sombre">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Command / Audit Input Card -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Orchestrateur d'Audit SEO, Sitemap & GEO</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Analyse technique en direct, silos Services/Villes, Google PageSpeed Insights, crawlers IA et génération de correctifs.</p>
+        </div>
+
+        <div class="flex items-center gap-2 self-start md:self-auto">
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-850 p-1 border border-slate-200 dark:border-slate-800">
+            <button id="mode-url-btn" onclick="switchInputMode('url')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition">
+              Audit par URL
+            </button>
+            <button id="mode-html-btn" onclick="switchInputMode('html')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+              Coller le code HTML / Texte
+            </button>
+          </div>
+          <button onclick="loadDemoAudit()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-850 hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition" title="Charger un audit de démonstration complet">
+            <span>Démo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode 1: URL Audit -->
+      <div id="input-panel-url" class="mt-4 space-y-3">
+        <div class="flex flex-col lg:flex-row gap-3">
+          <div class="flex-1 relative">
+            <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+            </span>
+            <input id="target-url-input" type="url" placeholder="https://www.exemple.fr/votre-page" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="lg:w-72 relative">
+            <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
+            </span>
+            <input id="target-keyword-input" type="text" placeholder="Mot-clé cible (optionnel)" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button id="btn-run-audit" onclick="startFullAudit()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Lancer l'Audit IA</span>
+          </button>
+        </div>
+
+        <!-- Audit Scope & Sitemap / Silos Options -->
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-bold text-indigo-500 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
+              Options Sitemap & Silos :
+            </span>
+            <select id="audit-scope-select" class="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="deep_silos" selected>Audit Complet : Page + Sitemap XML + Silos Services & Villes</option>
+              <option value="sitemap_only">Page cible + Cartographie Sitemap XML (sans crawl secondaire)</option>
+              <option value="single_page">Page unique uniquement (Rapide)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-slate-600 dark:text-slate-300">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="opt-parse-sitemap" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>Explorer <code class="font-mono text-indigo-500">sitemap.xml</code> (Silos Services / Villes)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="opt-sample-silos" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>Échantillonner 1 page Service + 1 page Ville</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span>Astuce : Si un serveur limite la fréquence des bots (HTTP 403/429), basculez sur <strong>Coller le code HTML</strong> (Ctrl+U sur la page) ou déployez <code>proxy.php</code> sur votre domaine.</span>
+          <button onclick="loadDemoAudit()" class="sm:hidden text-indigo-500 font-semibold underline">Charger un exemple de démo</button>
+        </div>
+      </div>
+
+      <!-- Mode 2: Raw HTML / Text Paste -->
+      <div id="input-panel-html" class="hidden mt-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input id="manual-url-input" type="url" placeholder="URL de référence (ex: https://monsite.fr/page)" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="manual-keyword-input" type="text" placeholder="Mot-clé principal ciblé" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <textarea id="manual-html-textarea" rows="5" placeholder="Collez ici le code source HTML complet (Ctrl+U puis Ctrl+A, Ctrl+C sur votre navigateur) ou le texte brut d'un article à auditer..." class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <div class="flex justify-end">
+          <button onclick="startFullAudit()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 flex items-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Analyser ce Code HTML / Contenu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-Agent Live Progress Pipeline -->
+      <div id="audit-progress-box" class="hidden mt-5 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <span id="progress-status-text" class="text-indigo-500 flex items-center gap-2">
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+            <span>Initialisation des agents d'audit...</span>
+          </span>
+          <span id="progress-percent" class="font-mono text-slate-400">10%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 transition-all duration-500" style="width: 10%"></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+          <div id="step-badge-1" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-500 font-semibold border border-indigo-500/30">1. Extraction DOM & Meta</div>
+          <div id="step-badge-2" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 text-slate-400 border border-slate-200 dark:border-slate-800">2. PageSpeed, Sitemap & Silos</div>
+          <div id="step-badge-3" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 text-slate-400 border border-slate-200 dark:border-slate-800">3. Agents GEO, Schema & EEAT</div>
+          <div id="step-badge-4" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 text-slate-400 border border-slate-200 dark:border-slate-800">4. Plan d'Action & Correctifs</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Extraction Warning Banner -->
+    <div id="extraction-warning-banner" class="hidden rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div class="flex items-start gap-3">
+        <div id="extraction-warning-icon" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5"></div>
+        <div class="space-y-1">
+          <div id="extraction-warning-title" class="font-bold text-sm"></div>
+          <p id="extraction-warning-desc" class="leading-relaxed opacity-90"></p>
+        </div>
+      </div>
+      <button onclick="switchInputMode('html')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shrink-0 transition shadow-sm">
+        Coller le code HTML (Ctrl+U)
+      </button>
+    </div>
+
+    <!-- Navigation Tabs Bar (2 Rows Grid - No Scroll) -->
+    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Modules d'audit">
+      <button onclick="switchTab('tab-overview')" data-tab="tab-overview" class="tab-btn active px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center justify-center text-center">
+        <span>1. Audit Global & Plan</span>
+      </button>
+      <button onclick="switchTab('tab-technical')" data-tab="tab-technical" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-center text-center">
+        <span>2. SEO Technique & Silos</span>
+      </button>
+      <button onclick="switchTab('tab-geo')" data-tab="tab-geo" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-center text-center">
+        <span>3. GEO & AEO (IA Search)</span>
+      </button>
+      <button onclick="switchTab('tab-schema')" data-tab="tab-schema" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-center text-center">
+        <span>4. Schema.org JSON-LD</span>
+      </button>
+      <button onclick="switchTab('tab-content')" data-tab="tab-content" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-center text-center">
+        <span>5. Contenu, E-E-A-T & Cocon</span>
+      </button>
+      <button onclick="switchTab('tab-local')" data-tab="tab-local" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-center text-center">
+        <span>6. SEO Local & GBP</span>
+      </button>
+      <button onclick="switchTab('tab-competitor')" data-tab="tab-competitor" class="tab-btn col-span-2 sm:col-span-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-center text-center">
+        <span>7. Comparateur Concurrent</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: OVERVIEW & ACTION PLAN -->
+    <!-- ===================================================================== -->
+    <div id="tab-overview" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Global Score Card -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Score de Santé Global</span>
+          <div class="relative w-36 h-36 flex items-center justify-center">
+            <svg class="w-36 h-36 -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="transparent" class="text-slate-200 dark:text-slate-800" />
+              <circle id="global-score-ring" cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="transparent" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round" class="text-indigo-500 score-ring" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="global-score-value" class="text-4xl font-extrabold">--</span>
+              <span class="text-xs text-slate-400 font-medium">/ 100</span>
+            </div>
+          </div>
+          <p id="global-score-verdict" class="mt-4 text-sm font-semibold text-slate-600 dark:text-slate-300">En attente d'analyse</p>
+          <p id="audited-url-display" class="mt-1 text-xs font-mono text-slate-400 truncate max-w-full">Entrez une URL ou chargez la démo</p>
+        </div>
+
+        <!-- 6 Sub-scores Breakdown -->
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">Diagnostic Multi-Agents (6 Piliers)</h2>
+            <span id="audit-extraction-badge" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-850 text-slate-500">Prêt</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                <span>SEO Technique</span>
+                <span id="subscore-tech" class="font-mono font-bold text-indigo-500">--/100</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div id="bar-tech" class="h-full bg-indigo-500 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                <span>Contenu & E-E-A-T</span>
+                <span id="subscore-content" class="font-mono font-bold text-violet-500">--/100</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div id="bar-content" class="h-full bg-violet-500 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                <span>GEO & Visibilité IA</span>
+                <span id="subscore-geo" class="font-mono font-bold text-cyan-500">--/100</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div id="bar-geo" class="h-full bg-cyan-500 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                <span>Schema.org JSON-LD</span>
+                <span id="subscore-schema" class="font-mono font-bold text-emerald-500">--/100</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div id="bar-schema" class="h-full bg-emerald-500 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                <span>SEO Local & NAP</span>
+                <span id="subscore-local" class="font-mono font-bold text-amber-500">--/100</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div id="bar-local" class="h-full bg-amber-500 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                <span>Performance & CWV</span>
+                <span id="subscore-perf" class="font-mono font-bold text-rose-500">--/100</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div id="bar-perf" class="h-full bg-rose-500 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            <strong class="text-indigo-500">Synthèse Exécutive IA :</strong>
+            <span id="executive-summary-text">Lancez un audit sur n'importe quelle URL ou cliquez sur « Démo » pour explorer un rapport complet avec plan d'action priorisé.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prioritized Action Plan -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Plan d'Action Priorisé & Correctifs Prêts à Copier</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Classés par impact sur le trafic organique et les citations dans les réponses IA</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="filterActions('ALL')" class="action-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white">Tout</button>
+            <button onclick="filterActions('CRITIQUE')" class="action-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-850 text-slate-600 dark:text-slate-300">Critique</button>
+            <button onclick="filterActions('HAUTE')" class="action-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-850 text-slate-600 dark:text-slate-300">Haute</button>
+            <button onclick="filterActions('MOYENNE')" class="action-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-850 text-slate-600 dark:text-slate-300">Moyenne</button>
+          </div>
+        </div>
+
+        <div id="action-plan-list" class="space-y-3">
+          <div class="p-8 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">
+            Aucun audit exécuté pour le moment. Saisissez une URL ci-dessus ou cliquez sur <strong>Démo</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: TECHNICAL SEO, CWV & SILOS -->
+    <!-- ===================================================================== -->
+    <div id="tab-technical" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">Aperçu SERP Google en Direct</h2>
+          <span id="serp-length-badge" class="text-xs font-mono text-slate-400">Title: 0 car. | Meta: 0 car.</span>
+        </div>
+        <div class="max-w-2xl p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
+          <div id="serp-preview-url" class="text-xs text-slate-500 truncate">https://www.exemple.fr › page</div>
+          <div id="serp-preview-title" class="text-lg font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer leading-snug">Titre SEO de la page analysée</div>
+          <div id="serp-preview-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">La méta-description extraite apparaîtra ici afin de vérifier sa longueur optimale (140 à 160 caractères) et son taux d'incitation au clic.</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">Core Web Vitals (Google PageSpeed API)</h3>
+              <p class="text-xs text-slate-500">Données réelles Lighthouse Mobile</p>
+            </div>
+            <span id="psi-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-850 text-slate-400">En attente</span>
+          </div>
+          <div id="cwv-metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <span class="text-[11px] text-slate-400 block">Performance</span>
+              <span id="cwv-perf" class="text-lg font-extrabold">--</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <span class="text-[11px] text-slate-400 block">SEO Lighthouse</span>
+              <span id="cwv-seo" class="text-lg font-extrabold">--</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <span class="text-[11px] text-slate-400 block">LCP (Chargement)</span>
+              <span id="cwv-lcp" class="text-lg font-extrabold">--</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <span class="text-[11px] text-slate-400 block">CLS (Stabilité)</span>
+              <span id="cwv-cls" class="text-lg font-extrabold">--</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <span class="text-[11px] text-slate-400 block">FCP</span>
+              <span id="cwv-fcp" class="text-lg font-extrabold">--</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <span class="text-[11px] text-slate-400 block">TBT (Blocage)</span>
+              <span id="cwv-tbt" class="text-lg font-extrabold">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+          <h3 class="text-base font-bold">Contrôles Techniques On-Page</h3>
+          <div id="technical-checklist-container" class="space-y-2 text-xs sm:text-sm">
+            <p class="text-slate-400">Lancez un audit pour inspecter les balises canoniques, robots, OpenGraph, liens et structure DOM.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Arborescence des Titres (H1 → H6)</h3>
+            <span id="headings-count-badge" class="text-xs font-mono text-slate-400">0 titre</span>
+          </div>
+          <div id="headings-tree-list" class="max-h-80 overflow-y-auto space-y-1.5 text-xs font-mono">
+            <p class="text-slate-400 font-sans">Aucune structure extraite.</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Audit des Images & Attributs ALT</h3>
+            <span id="images-alt-badge" class="text-xs font-mono text-slate-400">0 image</span>
+          </div>
+          <div id="images-audit-list" class="max-h-80 overflow-y-auto space-y-2 text-xs">
+            <p class="text-slate-400">Aucune image extraite.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Architecture Sitemap XML & Silos Sémantiques (Services & Villes) -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold">Architecture Sitemap XML & Silos Sémantiques (Services & Villes)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Cartographie complète des URLs détectées dans <code class="font-mono">sitemap.xml</code> et échantillonnage multi-pages</p>
+          </div>
+          <span id="sitemap-total-badge" class="px-3 py-1 rounded-xl bg-indigo-500/15 text-indigo-500 text-xs font-mono font-bold">0 URL indexée</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs text-slate-400 block">Silo Services / Offres</span>
+            <span id="silo-services-count" class="text-xl font-extrabold text-indigo-500">0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs text-slate-400 block">Silo Villes / Local</span>
+            <span id="silo-cities-count" class="text-xl font-extrabold text-emerald-500">0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs text-slate-400 block">Silo Blog / Guides</span>
+            <span id="silo-blog-count" class="text-xl font-extrabold text-violet-500">0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs text-slate-400 block">Pages Core / Autres</span>
+            <span id="silo-core-count" class="text-xl font-extrabold text-slate-600 dark:text-slate-300">0</span>
+          </div>
+        </div>
+
+        <div id="sitemap-silos-details" class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+          <p class="text-slate-400">Lancez un audit avec l'option Sitemap activée pour visualiser la répartition des pages Services et Villes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: GEO & AEO (AI SEARCH VISIBILITY) -->
+    <!-- ===================================================================== -->
+    <div id="tab-geo" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">Score GEO / AEO</h2>
+            <span id="geo-score-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-500">--/100</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Mesure la capacité de votre page à être extraite, comprise et citée par <strong>Google AI Overviews, ChatGPT Search, Perplexity et Gemini</strong>.
+          </p>
+          <div id="root-files-status-box" class="grid grid-cols-3 gap-2 text-[11px] font-mono">
+            <div id="badge-root-robots" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-center text-slate-400">/robots.txt : --</div>
+            <div id="badge-root-llms" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-center text-slate-400">/llms.txt : --</div>
+            <div id="badge-root-sitemap" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-center text-slate-400">/sitemap.xml : --</div>
+          </div>
+          <div id="geo-signals-list" class="space-y-2.5 text-xs">
+            <p class="text-slate-400">En attente d'audit...</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">Gouvernance des Crawlers IA (robots.txt)</h3>
+              <p class="text-xs text-slate-500">Vérification des permissions pour les robots de recherche et d'entraînement IA</p>
+            </div>
+            <button onclick="generateGeoFiles()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition">
+              Générer /llms.txt & robots.txt optimisés
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400">
+                  <th class="py-2.5 pr-4">User-Agent Bot</th>
+                  <th class="py-2.5 pr-4">Moteur / Éditeur</th>
+                  <th class="py-2.5 pr-4">Rôle</th>
+                  <th class="py-2.5">Statut Détecté</th>
+                </tr>
+              </thead>
+              <tbody id="ai-bots-table-body" class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td colspan="4" class="py-4 text-slate-400">Lancez un audit pour analyser le fichier robots.txt du domaine.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">Fichier <code class="text-cyan-500">/llms.txt</code> Prêt à Déployer</h3>
+              <p class="text-xs text-slate-500">Standard Markdown pour guider les LLM sur vos pages clés</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="copyTextFromElement('llms-txt-output')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Copier</button>
+              <button onclick="downloadTextFile('llms-txt-output', 'llms.txt')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">Télécharger</button>
+            </div>
+          </div>
+          <textarea id="llms-txt-output" rows="10" class="w-full p-3.5 rounded-xl bg-slate-950 text-cyan-300 font-mono text-xs border border-slate-800 focus:outline-none" placeholder="# Nom du site&#10;> Résumé clair pour les moteurs IA..."></textarea>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">Directives <code class="text-indigo-500">/robots.txt</code> IA-Friendly</h3>
+              <p class="text-xs text-slate-500">Autorise la recherche IA (OAI-SearchBot, PerplexityBot) tout en protégeant vos zones privées</p>
+            </div>
+            <button onclick="copyTextFromElement('robots-txt-output')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Copier</button>
+          </div>
+          <textarea id="robots-txt-output" rows="10" class="w-full p-3.5 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs border border-slate-800 focus:outline-none"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: SCHEMA.ORG JSON-LD -->
+    <!-- ===================================================================== -->
+    <div id="tab-schema" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">Balisages JSON-LD Détectés sur la Page</h2>
+            <span id="detected-schema-count" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-emerald-500/15 text-emerald-500">0 schéma</span>
+          </div>
+          <div id="detected-schemas-list" class="space-y-3 text-xs">
+            <p class="text-slate-400">Aucun script <code>application/ld+json</code> analysé pour le moment.</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">Générateur Schema.org JSON-LD IA</h3>
+              <p class="text-xs text-slate-500">Conforme aux directives Google Rich Results</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="schema-type-select" class="rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold">
+                <option value="Auto">Détection Automatique IA</option>
+                <option value="LocalBusiness">LocalBusiness / Entreprise Locale</option>
+                <option value="Organization">Organization / Agence</option>
+                <option value="Service">Service / Prestation</option>
+                <option value="FAQPage">FAQPage (Questions / Réponses)</option>
+                <option value="Article">Article / BlogPosting</option>
+                <option value="Product">Product / Offre</option>
+                <option value="BreadcrumbList">BreadcrumbList (Fil d'Ariane)</option>
+              </select>
+              <button onclick="generateCustomSchema()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+                Générer
+              </button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <button onclick="copyTextFromElement('schema-generator-output')" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">
+              Copier le JSON-LD
+            </button>
+            <textarea id="schema-generator-output" rows="15" class="w-full p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs border border-slate-800 focus:outline-none" placeholder='{"@context": "https://schema.org", ...}'></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: CONTENT, E-E-A-T & SEMANTIC CLUSTER -->
+    <!-- ===================================================================== -->
+    <div id="tab-content" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">Évaluation Qualité Éditoriale & E-E-A-T</h2>
+            <p class="text-xs text-slate-500">Expérience, Expertise, Autorité et Fiabilité selon les Google Quality Rater Guidelines</p>
+          </div>
+          <span id="eeat-score-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-violet-500/15 text-violet-500">--/100</span>
+        </div>
+
+        <div id="eeat-pillars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-indigo-500 mb-1">Expérience (Experience)</div>
+            <p id="eeat-exp" class="text-slate-600 dark:text-slate-300 leading-relaxed">En attente d'audit...</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-violet-500 mb-1">Expertise</div>
+            <p id="eeat-expertise" class="text-slate-600 dark:text-slate-300 leading-relaxed">En attente d'audit...</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-cyan-500 mb-1">Autorité (Authoritativeness)</div>
+            <p id="eeat-auth" class="text-slate-600 dark:text-slate-300 leading-relaxed">En attente d'audit...</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+            <div class="font-bold text-emerald-500 mb-1">Fiabilité (Trustworthiness)</div>
+            <p id="eeat-trust" class="text-slate-600 dark:text-slate-300 leading-relaxed">En attente d'audit...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold">Générateur de Cocon Sémantique & Brief Éditorial IA</h3>
+            <p class="text-xs text-slate-500">Crée une architecture Page Pilier + 6 Pages Satellites + Questions PAA + Maillage interne</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="cluster-topic-input" type="text" placeholder="Sujet ou mot-clé pilier (ex: création site vitrine)" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-xs w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button onclick="generateSemanticCluster()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition shrink-0">
+              Construire le Cocon
+            </button>
+          </div>
+        </div>
+
+        <div id="cluster-output-container" class="space-y-4 text-xs">
+          <div class="p-6 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-400">
+            Saisissez un thème ci-dessus et cliquez sur « Construire le Cocon » pour générer un plan de contenu complet.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 6: LOCAL SEO & GOOGLE BUSINESS PROFILE -->
+    <!-- ===================================================================== -->
+    <div id="tab-local" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">Signaux NAP Extraits</h2>
+            <span id="local-score-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500">--/100</span>
+          </div>
+          <p class="text-xs text-slate-500">Cohérence Nom, Adresse, Téléphone (Name, Address, Phone) détectée dans le code HTML.</p>
+          <div id="nap-extracted-box" class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <span class="text-slate-400 block">Téléphones détectés :</span>
+              <span id="nap-phones" class="font-mono font-semibold">--</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <span class="text-slate-400 block">Emails détectés :</span>
+              <span id="nap-emails" class="font-mono font-semibold">--</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <span class="text-slate-400 block">Mentions géographiques & Schéma Local :</span>
+              <span id="nap-geo-mentions" class="font-medium">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <h3 class="text-base font-bold">Recommandations SEO Local & Google Business Profile</h3>
+          <div id="local-recommendations-list" class="space-y-3 text-xs sm:text-sm">
+            <p class="text-slate-400">Lancez un audit pour obtenir votre feuille de route SEO local.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 7: COMPETITOR BENCHMARK -->
+    <!-- ===================================================================== -->
+    <div id="tab-competitor" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">Comparateur Face-à-Face (Votre Page vs Concurrent)</h2>
+          <p class="text-xs text-slate-500">Compare la structure Hn, la richesse sémantique, les schémas JSON-LD et les signaux GEO face à un concurrent direct.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="competitor-url-input" type="url" placeholder="https://www.concurrent.fr/page-concurrente" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button onclick="runCompetitorComparison()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition shrink-0">
+            Comparer avec ce Concurrent
+          </button>
+        </div>
+
+        <div id="competitor-results-container" class="pt-2">
+          <div class="p-8 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-400">
+            Auditez d'abord votre page (ou chargez la démo), puis saisissez l'URL d'un concurrent ci-dessus.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer Credit -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 mt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+    <div class="flex items-center gap-2">
+      <span class="font-semibold text-slate-700 dark:text-slate-300">SEO & GEO Studio IA</span>
+      <span>•</span>
+      <span>Suite d'audit SEO technique, Sitemap, Schema.org & GEO</span>
+    </div>
+    <div>
+      Conçu et propulsé par
+      <a href="https://sowaz.fr" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+        sowaz.fr
+      </a>
+      — Agence Web, SEO & IA
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & AI PROVIDERS CONFIGURATION
+    // =========================================================================
+    const apiKey = ""; // Environnement Gemini intégré gratuit (fourni automatiquement à l'exécution)
+
+    const SERVER_PROXY = {
+      available: false,
+      hasKey: false,
+      mailReady: false,
+      mailMode: 'php_mail',
+      provider: 'gemini',
+      model: 'gemini-3.5-flash-lite'
+    };
+
+    const AI_SETTINGS = {
+      provider: 'gemini_builtin',
+      apiKey: '',
+      model: 'gemini-3.5-flash-lite'
+    };
+
+    const APP_STATE = {
+      inputMode: 'url',
+      domMetrics: null,
+      psiData: null,
+      rootFiles: {
+        robots: { exists: false, content: '', source: '' },
+        llms: { exists: false, content: '', source: '' },
+        sitemap: { exists: false, content: '', source: '' }
+      },
+      sitemapData: {
+        totalUrls: 0,
+        silos: { services: [], cities: [], blog: [], core: [] },
+        sampledService: null,
+        sampledCity: null
+      },
+      auditData: null,
+      competitorData: null
+    };
+
+    // Load saved settings from localStorage
+    try {
+      const saved = localStorage.getItem('sowaz_seo_ai_settings_v2');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          AI_SETTINGS.provider = parsed.provider || 'gemini_builtin';
+          AI_SETTINGS.apiKey = parsed.apiKey || '';
+          let savedModel = parsed.model || 'gemini-3.5-flash-lite';
+          // Migration automatique si l'ancien modèle gemini-2.5-flash était en cache
+          if (savedModel.includes('2.5-flash')) {
+            savedModel = 'gemini-3.5-flash-lite';
+          }
+          AI_SETTINGS.model = savedModel;
+        }
+      }
+    } catch (e) {
+      // Ignore storage access errors in restricted iframes
+    }
+
+    // =========================================================================
+    // 2. UI HELPERS, MODALS & THEME
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-950 text-emerald-100 border-emerald-600/50',
+        warning: 'bg-amber-950 text-amber-100 border-amber-500/50',
+        error: 'bg-rose-950 text-rose-100 border-rose-500/50'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium flex items-start justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span class="leading-relaxed">${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function switchInputMode(mode) {
+      APP_STATE.inputMode = mode;
+      const urlBtn = document.getElementById('mode-url-btn');
+      const htmlBtn = document.getElementById('mode-html-btn');
+      const urlPanel = document.getElementById('input-panel-url');
+      const htmlPanel = document.getElementById('input-panel-html');
+
+      if (mode === 'url') {
+        urlBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+        htmlBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        urlPanel.classList.remove('hidden');
+        htmlPanel.classList.add('hidden');
+      } else {
+        htmlBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+        urlBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        htmlPanel.classList.remove('hidden');
+        urlPanel.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === tabId;
+        const isColSpan = btn.getAttribute('data-tab') === 'tab-competitor' ? 'col-span-2 sm:col-span-2 ' : '';
+        if (isTarget) {
+          btn.className = `tab-btn active ${isColSpan}px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center justify-center text-center`;
+        } else {
+          btn.className = `tab-btn ${isColSpan}px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition flex items-center justify-center text-center`;
+        }
+      });
+    }
+
+    function copyTextFromElement(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.value !== undefined ? el.value : el.innerText;
+      if (!text.trim()) {
+        showToast('Aucun contenu à copier.', 'warning');
+        return;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Copié dans le presse-papiers !', 'success');
+      }).catch(() => {
+        el.select && el.select();
+        document.execCommand('copy');
+        showToast('Copié dans le presse-papiers !', 'success');
+      });
+    }
+
+    function downloadTextFile(elementId, filename) {
+      const el = document.getElementById(elementId);
+      if (!el || !el.value.trim()) {
+        showToast('Générez d’abord le fichier avant de le télécharger.', 'warning');
+        return;
+      }
+      const blob = new Blob([el.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Fichier ${filename} téléchargé.`, 'success');
+    }
+
+    // =========================================================================
+    // 3. SERVER PROXY DETECTION & AI SETTINGS MODAL
+    // =========================================================================
+    async function detectServerProxy(showFeedback = false) {
+      const statusText = document.getElementById('proxy-php-status-text');
+      try {
+        const res = await fetch('./proxy.php?action=ping', { cache: 'no-store' });
+        const raw = await res.text();
+        const data = JSON.parse(raw);
+
+        if (data && data.ok === true) {
+          SERVER_PROXY.available = true;
+          SERVER_PROXY.hasKey = Boolean(data.hasKey);
+          SERVER_PROXY.mailReady = Boolean(data.mailReady);
+          SERVER_PROXY.mailMode = data.mailMode || 'php_mail';
+          SERVER_PROXY.provider = data.provider || 'gemini';
+          SERVER_PROXY.model = data.model || 'gemini-3.5-flash-lite';
+
+          if (SERVER_PROXY.hasKey) {
+            AI_SETTINGS.provider = 'proxy_php';
+          }
+
+          if (statusText) {
+            statusText.innerHTML = SERVER_PROXY.hasKey
+              ? `<span class="text-emerald-500 font-bold">Connecté :</span> proxy.php actif (${escapeHtml(SERVER_PROXY.provider)} / ${escapeHtml(SERVER_PROXY.model)}) • E-mail : <strong>${escapeHtml(SERVER_PROXY.mailMode)}</strong>.`
+              : `<span class="text-amber-500 font-bold">proxy.php détecté</span> mais la clé API n'est pas encore renseignée dans <code>proxy.php</code>.`;
+          }
+
+          if (showFeedback) {
+            showToast('Relais serveur proxy.php détecté et opérationnel !', 'success');
+          }
+        } else {
+          throw new Error('Réponse ping invalide');
+        }
+      } catch (err) {
+        SERVER_PROXY.available = false;
+        if (AI_SETTINGS.provider === 'proxy_php') {
+          AI_SETTINGS.provider = 'gemini_builtin';
+        }
+        if (statusText) {
+          statusText.innerHTML = `<span class="text-slate-400">Aucun relais <code>./proxy.php</code> détecté sur cet environnement (normal en mode aperçu chat). Utilisation de <strong>Gemini IA Intégré</strong>.</span>`;
+        }
+        if (showFeedback) {
+          showToast('proxy.php non détecté ici — bascule sur Gemini IA Intégré.', 'info');
+        }
+      }
+      updateProviderBadge();
+    }
+
+    function updateProviderBadge() {
+      const label = document.getElementById('active-provider-label');
+      if (!label) return;
+
+      const labels = {
+        proxy_php: `Serveur sowaz.fr (${SERVER_PROXY.model})`,
+        gemini_builtin: 'Gemini IA Intégré',
+        gemini_custom: `Google AI Studio (${AI_SETTINGS.model || 'gemini-3.5-flash-lite'})`,
+        groq: `Groq (${AI_SETTINGS.model || 'llama-3.3-70b-versatile'})`,
+        openrouter: `OpenRouter (${AI_SETTINGS.model || 'free'})`
+      };
+      label.textContent = labels[AI_SETTINGS.provider] || 'Gemini IA Intégré';
+    }
+
+    function openSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      const select = document.getElementById('ai-provider-select');
+      const keyInput = document.getElementById('custom-api-key');
+      const modelInput = document.getElementById('custom-model-name');
+
+      select.value = AI_SETTINGS.provider;
+      keyInput.value = AI_SETTINGS.apiKey;
+      modelInput.value = AI_SETTINGS.model;
+      onProviderChange();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function onProviderChange() {
+      const provider = document.getElementById('ai-provider-select').value;
+      const proxyBox = document.getElementById('proxy-php-status-box');
+      const customFields = document.getElementById('custom-api-fields');
+      const modelInput = document.getElementById('custom-model-name');
+      const helpText = document.getElementById('provider-help-text');
+
+      proxyBox.classList.add('hidden');
+      customFields.classList.add('hidden');
+
+      if (provider === 'proxy_php') {
+        proxyBox.classList.remove('hidden');
+      } else if (provider === 'gemini_custom') {
+        customFields.classList.remove('hidden');
+        if (!modelInput.value || modelInput.value.includes('llama') || modelInput.value.includes(':free') || modelInput.value.includes('2.5-flash')) {
+          modelInput.value = 'gemini-3.5-flash-lite';
+        }
+        helpText.innerHTML = 'Obtenez une clé gratuite sans carte bancaire sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-500 underline font-semibold">aistudio.google.com/apikey</a>.';
+      } else if (provider === 'groq') {
+        customFields.classList.remove('hidden');
+        if (!modelInput.value || modelInput.value.includes('gemini')) {
+          modelInput.value = 'llama-3.3-70b-versatile';
+        }
+        helpText.innerHTML = 'Obtenez une clé gratuite ultra-rapide sur <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-indigo-500 underline font-semibold">console.groq.com/keys</a>.';
+      } else if (provider === 'openrouter') {
+        customFields.classList.remove('hidden');
+        if (!modelInput.value || modelInput.value.includes('gemini')) {
+          modelInput.value = 'meta-llama/llama-3.3-70b-instruct:free';
+        }
+        helpText.innerHTML = 'Utilisez n’importe quel modèle suffixé <code>:free</code> sur <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="text-indigo-500 underline font-semibold">openrouter.ai</a>.';
+      }
+    }
+
+    function saveSettings() {
+      AI_SETTINGS.provider = document.getElementById('ai-provider-select').value;
+      AI_SETTINGS.apiKey = document.getElementById('custom-api-key').value.trim();
+      AI_SETTINGS.model = document.getElementById('custom-model-name').value.trim() || 'gemini-3.5-flash-lite';
+
+      try {
+        localStorage.setItem('sowaz_seo_ai_settings_v2', JSON.stringify(AI_SETTINGS));
+      } catch (e) {}
+
+      updateProviderBadge();
+      closeSettingsModal();
+      showToast('Configuration IA enregistrée.', 'success');
+    }
+
+    // =========================================================================
+    // 4. NETWORK FETCH, ANTI-403/429 & SITEMAP SILOS PARSER
+    // =========================================================================
+    async function fetchWithBackoff(url, options = {}, maxRetries = 2) {
+      let attempt = 0;
+      while (true) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || 18000);
+        try {
+          const response = await fetch(url, { ...options, signal: controller.signal });
+          clearTimeout(timeoutId);
+          return response;
+        } catch (err) {
+          clearTimeout(timeoutId);
+          if (attempt >= maxRetries) throw err;
+          await new Promise(r => setTimeout(r, 600 * Math.pow(2, attempt)));
+          attempt++;
+        }
+      }
+    }
+
+    function isBotChallengeHtml(html, status = 200) {
+      if (status === 403 || status === 429 || status === 503) return true;
+      if (!html || typeof html !== 'string') return true;
+      const lower = html.toLowerCase();
+      const signatures = [
+        'just a moment...',
+        'cf-browser-verification',
+        'attention required! | cloudflare',
+        'checking your browser before accessing',
+        'access denied | ',
+        '403 forbidden',
+        '429 too many requests',
+        'ddos-guard',
+        'datadome',
+        'incapsula incident'
+      ];
+      return signatures.some(sig => lower.includes(sig));
+    }
+
+    function decodeDataUriIfNeeded(raw) {
+      if (typeof raw !== 'string') return '';
+      if (raw.startsWith('data:')) {
+        const commaIdx = raw.indexOf(',');
+        if (commaIdx !== -1) {
+          const meta = raw.slice(0, commaIdx);
+          const payload = raw.slice(commaIdx + 1);
+          if (meta.includes(';base64')) {
+            try {
+              const binary = atob(payload);
+              const bytes = new Uint8Array(binary.length);
+              for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+              return new TextDecoder('utf-8').decode(bytes);
+            } catch (e) {
+              return atob(payload);
+            }
+          }
+          return decodeURIComponent(payload);
+        }
+      }
+      return raw;
+    }
+
+    async function fetchUrlHtml(targetUrl) {
+      let blocked403 = false;
+
+      // 1. Relais serveur PHP sowaz.fr si présent
+      if (SERVER_PROXY.available) {
+        try {
+          const res = await fetchWithBackoff(`./proxy.php?action=fetch&url=${encodeURIComponent(targetUrl)}`, { timeoutMs: 16000 }, 1);
+          const data = await res.json();
+          if (data && typeof data.contents === 'string') {
+            if (data.status === 403 || data.status === 429 || isBotChallengeHtml(data.contents, data.status)) {
+              blocked403 = true;
+            } else if (data.contents.length > 150) {
+              return { html: data.contents, source: 'Serveur sowaz.fr (cURL)', blocked403: false };
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. Lecture directe CORS (si le site cible autorise Access-Control-Allow-Origin)
+      try {
+        const res = await fetchWithBackoff(targetUrl, { timeoutMs: 8000 }, 0);
+        if (res.status === 403 || res.status === 429) blocked403 = true;
+        if (res.ok) {
+          const text = await res.text();
+          if (!isBotChallengeHtml(text, res.status) && text.length > 150) {
+            return { html: text, source: 'Lecture directe CORS', blocked403: false };
+          }
+        }
+      } catch (e) {}
+
+      // 3. Relais AllOrigins
+      try {
+        const res = await fetchWithBackoff(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, { timeoutMs: 14000 }, 1);
+        if (res.ok) {
+          const json = await res.json();
+          const httpCode = json?.status?.http_code || 200;
+          const contents = decodeDataUriIfNeeded(json?.contents || '');
+          if (httpCode === 403 || httpCode === 429 || isBotChallengeHtml(contents, httpCode)) {
+            blocked403 = true;
+          } else if (contents.length > 150) {
+            return { html: contents, source: 'Relais AllOrigins', blocked403: false };
+          }
+        }
+      } catch (e) {}
+
+      // 4. Relais CodeTabs
+      try {
+        const res = await fetchWithBackoff(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, { timeoutMs: 12000 }, 0);
+        if (res.status === 403 || res.status === 429) blocked403 = true;
+        if (res.ok) {
+          const text = await res.text();
+          if (!isBotChallengeHtml(text, res.status) && text.length > 150) {
+            return { html: text, source: 'Relais CodeTabs', blocked403: false };
+          }
+        }
+      } catch (e) {}
+
+      // 5. Fallback Jina Reader (Rendu JS Markdown)
+      try {
+        const jinaUrl = `https://r.jina.ai/${targetUrl}`;
+        const res = await fetchWithBackoff(jinaUrl, {
+          headers: { 'Accept': 'text/plain' },
+          timeoutMs: 15000
+        }, 0);
+        if (res.status === 403 || res.status === 429) blocked403 = true;
+        if (res.ok) {
+          const md = await res.text();
+          if (!isBotChallengeHtml(md, res.status) && md.length > 150) {
+            const syntheticHtml = markdownToSyntheticHtml(md, targetUrl);
+            return { html: syntheticHtml, source: 'Jina Reader (Markdown JS)', blocked403 };
+          }
+        }
+      } catch (e) {}
+
+      return { html: '', source: 'Bloqué (WAF / 403 / 429)', blocked403: true };
+    }
+
+    function markdownToSyntheticHtml(md, targetUrl) {
+      const titleMatch = md.match(/^Title:\s*(.+)$/m) || md.match(/^#\s+(.+)$/m);
+      const title = titleMatch ? titleMatch[1].trim() : targetUrl;
+      const lines = md.split('\n');
+      let bodyHtml = '';
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('Title:') || trimmed.startsWith('URL Source:') || trimmed.startsWith('Markdown Content:')) continue;
+        if (trimmed.startsWith('### ')) bodyHtml += `<h3>${escapeHtml(trimmed.slice(4))}</h3>\n`;
+        else if (trimmed.startsWith('## ')) bodyHtml += `<h2>${escapeHtml(trimmed.slice(3))}</h2>\n`;
+        else if (trimmed.startsWith('# ')) bodyHtml += `<h1>${escapeHtml(trimmed.slice(2))}</h1>\n`;
+        else if (trimmed.length > 0) bodyHtml += `<p>${escapeHtml(trimmed)}</p>\n`;
+      }
+
+      return `<!DOCTYPE html><html lang="fr"><head><title>${escapeHtml(title)}</title></head><body>${bodyHtml}</body></html>`;
+    }
+
+    async function fetchPlainTextResource(targetUrl) {
+      // 1. Relais serveur PHP
+      if (SERVER_PROXY.available) {
+        try {
+          const res = await fetchWithBackoff(`./proxy.php?action=fetch&url=${encodeURIComponent(targetUrl)}`, { timeoutMs: 10000 }, 0);
+          const data = await res.json();
+          if (data && data.status === 200 && typeof data.contents === 'string' && !isBotChallengeHtml(data.contents, 200)) {
+            return { ok: true, content: data.contents.trim(), source: 'proxy.php' };
+          }
+        } catch (e) {}
+      }
+
+      // 2. Lecture directe CORS
+      try {
+        const res = await fetchWithBackoff(targetUrl, { timeoutMs: 6000 }, 0);
+        if (res.ok) {
+          const txt = await res.text();
+          if (!isBotChallengeHtml(txt, res.status)) {
+            return { ok: true, content: txt.trim(), source: 'Direct' };
+          }
+        }
+      } catch (e) {}
+
+      // 3. AllOrigins (gère le Base64 sur text/plain et application/xml)
+      try {
+        const res = await fetchWithBackoff(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, { timeoutMs: 10000 }, 0);
+        if (res.ok) {
+          const json = await res.json();
+          const httpCode = json?.status?.http_code || 200;
+          const decoded = decodeDataUriIfNeeded(json?.contents || '').trim();
+          if (httpCode === 200 && decoded.length > 5 && !isBotChallengeHtml(decoded, httpCode)) {
+            return { ok: true, content: decoded, source: 'AllOrigins' };
+          }
+        }
+      } catch (e) {}
+
+      // 4. CodeTabs
+      try {
+        const res = await fetchWithBackoff(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, { timeoutMs: 9000 }, 0);
+        if (res.ok) {
+          const txt = (await res.text()).trim();
+          if (txt.length > 5 && !isBotChallengeHtml(txt, res.status)) {
+            return { ok: true, content: txt, source: 'CodeTabs' };
+          }
+        }
+      } catch (e) {}
+
+      return { ok: false, content: '', source: '' };
+    }
+
+    async function probeDomainFiles(originUrl) {
+      const robotsRes = await fetchPlainTextResource(`${originUrl}/robots.txt`);
+      const llmsRes = await fetchPlainTextResource(`${originUrl}/llms.txt`);
+
+      let sitemapUrl = `${originUrl}/sitemap.xml`;
+      if (robotsRes.ok) {
+        const smMatch = robotsRes.content.match(/^Sitemap:\s*(\S+)/im);
+        if (smMatch && smMatch[1]) {
+          sitemapUrl = smMatch[1].trim();
+        }
+      }
+
+      const sitemapRes = await fetchPlainTextResource(sitemapUrl);
+      const isValidSitemap = sitemapRes.ok && (sitemapRes.content.includes('<urlset') || sitemapRes.content.includes('<sitemapindex'));
+
+      return {
+        robots: { exists: robotsRes.ok, content: robotsRes.content, source: robotsRes.source },
+        llms: { exists: llmsRes.ok, content: llmsRes.content, source: llmsRes.source },
+        sitemap: { exists: isValidSitemap, content: isValidSitemap ? sitemapRes.content : '', url: sitemapUrl, source: sitemapRes.source }
+      };
+    }
+
+    async function parseSitemapAndSilos(originUrl, sitemapContent, sampleSilos = true) {
+      const result = {
+        totalUrls: 0,
+        silos: { services: [], cities: [], blog: [], core: [] },
+        sampledService: null,
+        sampledCity: null
+      };
+
+      if (!sitemapContent) return result;
+
+      let urls = [];
+      try {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(sitemapContent, 'application/xml');
+
+        // Sitemap Index support (<sitemapindex>)
+        const childSitemaps = Array.from(xmlDoc.querySelectorAll('sitemap > loc')).map(el => el.textContent.trim()).slice(0, 2);
+        if (childSitemaps.length > 0) {
+          for (const childUrl of childSitemaps) {
+            const childRes = await fetchPlainTextResource(childUrl);
+            if (childRes.ok) {
+              const childDoc = parser.parseFromString(childRes.content, 'application/xml');
+              urls.push(...Array.from(childDoc.querySelectorAll('url > loc')).map(el => el.textContent.trim()));
+            }
+          }
+        } else {
+          urls = Array.from(xmlDoc.querySelectorAll('url > loc')).map(el => el.textContent.trim());
+        }
+      } catch (e) {
+        const matches = sitemapContent.match(/<loc>(https?:\/\/[^<]+)<\/loc>/gi) || [];
+        urls = matches.map(m => m.replace(/<\/?loc>/gi, '').trim());
+      }
+
+      urls = [...new Set(urls)];
+      result.totalUrls = urls.length;
+
+      const serviceRegex = /\/(service|services|prestation|prestations|creation-|referencement|seo|site-vitrine|webmarketing|offre|solutions)/i;
+      const cityRegex = /\/(agence-web\/|ville|villes|commune|nantes|saint-herblain|reze|vertou|carquefou|orvault|bouguenais|coueron|la-chapelle|sainte-luce|guérande|guerande|saint-nazaire)|[?&](commune|ville|city)=/i;
+      const blogRegex = /\/(blog|actualites|actus|article|articles|guide|guides|conseils|ressources)\//i;
+
+      for (const u of urls) {
+        let pathAndQuery = u;
+        try {
+          const parsed = new URL(u);
+          pathAndQuery = parsed.pathname + parsed.search;
+        } catch (e) {}
+
+        if (cityRegex.test(pathAndQuery)) {
+          result.silos.cities.push(u);
+        } else if (serviceRegex.test(pathAndQuery)) {
+          result.silos.services.push(u);
+        } else if (blogRegex.test(pathAndQuery)) {
+          result.silos.blog.push(u);
+        } else {
+          result.silos.core.push(u);
+        }
+      }
+
+      if (sampleSilos) {
+        if (result.silos.services.length > 0) {
+          const sampleUrl = result.silos.services[0];
+          const fetched = await fetchUrlHtml(sampleUrl);
+          if (fetched.html) {
+            const m = parseDomMetrics(fetched.html, sampleUrl, fetched.source);
+            result.sampledService = { url: sampleUrl, title: m.title, h1: m.h1List[0] || '', wordCount: m.wordCount };
+          }
+        }
+        if (result.silos.cities.length > 0) {
+          const sampleUrl = result.silos.cities[0];
+          const fetched = await fetchUrlHtml(sampleUrl);
+          if (fetched.html) {
+            const m = parseDomMetrics(fetched.html, sampleUrl, fetched.source);
+            result.sampledCity = { url: sampleUrl, title: m.title, h1: m.h1List[0] || '', wordCount: m.wordCount };
+          }
+        }
+      }
+
+      return result;
+    }
+
+    async function fetchPageSpeedInsights(targetUrl) {
+      try {
+        const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(targetUrl)}&strategy=mobile&category=performance&category=seo`;
+        const res = await fetchWithBackoff(apiUrl, { timeoutMs: 25000 }, 0);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const lhr = data?.lighthouseResult;
+        if (!lhr) return null;
+
+        return {
+          perfScore: Math.round((lhr.categories?.performance?.score ?? 0) * 100),
+          seoScore: Math.round((lhr.categories?.seo?.score ?? 0) * 100),
+          lcp: lhr.audits?.['largest-contentful-paint']?.displayValue || '--',
+          cls: lhr.audits?.['cumulative-layout-shift']?.displayValue || '--',
+          fcp: lhr.audits?.['first-contentful-paint']?.displayValue || '--',
+          tbt: lhr.audits?.['total-blocking-time']?.displayValue || '--',
+          hasTitleAudit: (lhr.audits?.['document-title']?.score ?? 0) === 1,
+          hasMetaDescAudit: (lhr.audits?.['meta-description']?.score ?? 0) === 1,
+          isCrawlableAudit: (lhr.audits?.['is-crawlable']?.score ?? 0) === 1
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 5. DOM PARSER & METRICS EXTRACTION
+    // =========================================================================
+    function parseDomMetrics(html, targetUrl, sourceMode = 'HTML Direct') {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+
+      const title = (doc.querySelector('title')?.textContent || '').trim();
+      const metaDesc = (doc.querySelector('meta[name="description"]')?.getAttribute('content') || '').trim();
+      const canonical = (doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || '').trim();
+      const robotsMeta = (doc.querySelector('meta[name="robots"]')?.getAttribute('content') || '').trim();
+      const htmlLang = (doc.documentElement.getAttribute('lang') || '').trim();
+      const ogTitle = (doc.querySelector('meta[property="og:title"]')?.getAttribute('content') || '').trim();
+      const ogDesc = (doc.querySelector('meta[property="og:description"]')?.getAttribute('content') || '').trim();
+      const viewport = (doc.querySelector('meta[name="viewport"]')?.getAttribute('content') || '').trim();
+
+      // Headings H1-H6
+      const headings = [];
+      const h1List = [];
+      doc.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(el => {
+        const level = el.tagName.toUpperCase();
+        const text = el.textContent.replace(/\s+/g, ' ').trim();
+        if (text) {
+          headings.push({ level, text });
+          if (level === 'H1') h1List.push(text);
+        }
+      });
+
+      // Images & Alt
+      const images = [];
+      let missingAltCount = 0;
+      doc.querySelectorAll('img').forEach(img => {
+        const src = img.getAttribute('src') || img.getAttribute('data-src') || '';
+        const alt = img.getAttribute('alt');
+        const hasAlt = alt !== null && alt.trim().length > 0;
+        if (!hasAlt) missingAltCount++;
+        images.push({ src, alt: alt || '', hasAlt });
+      });
+
+      // Links
+      let internalLinks = 0;
+      let externalLinks = 0;
+      let targetHost = '';
+      try {
+        targetHost = new URL(targetUrl).hostname;
+      } catch (e) {}
+
+      doc.querySelectorAll('a[href]').forEach(a => {
+        const href = (a.getAttribute('href') || '').trim();
+        if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+        try {
+          const resolved = new URL(href, targetUrl);
+          if (resolved.hostname === targetHost) internalLinks++;
+          else externalLinks++;
+        } catch (e) {
+          internalLinks++;
+        }
+      });
+
+      // JSON-LD Schemas
+      const schemas = [];
+      doc.querySelectorAll('script[type="application/ld+json"]').forEach(script => {
+        const raw = script.textContent.trim();
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          const items = Array.isArray(parsed) ? parsed : (parsed['@graph'] ? parsed['@graph'] : [parsed]);
+          items.forEach(item => {
+            if (item && typeof item === 'object') {
+              schemas.push({
+                type: Array.isArray(item['@type']) ? item['@type'].join(', ') : (item['@type'] || 'Thing'),
+                raw: item
+              });
+            }
+          });
+        } catch (e) {
+          schemas.push({ type: 'JSON-LD Invalide (Syntaxe)', raw: { error: e.message, snippet: raw.slice(0, 120) } });
+        }
+      });
+
+      // Clean Body Text & Word Count
+      const bodyClone = doc.body ? doc.body.cloneNode(true) : null;
+      if (bodyClone) {
+        bodyClone.querySelectorAll('script, style, noscript, svg').forEach(el => el.remove());
+      }
+      const cleanText = (bodyClone?.textContent || '').replace(/\s+/g, ' ').trim();
+      const words = cleanText ? cleanText.split(/\s+/).filter(w => w.length > 1) : [];
+
+      // NAP Extraction
+      const phoneMatches = [...new Set((cleanText.match(/(?:\+33|0)\s*[1-9](?:[\s.-]*\d{2}){4}/g) || []).map(p => p.trim()))];
+      const emailMatches = [...new Set((cleanText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []).map(e => e.toLowerCase()))];
+      const postalMatches = [...new Set(cleanText.match(/\b\d{5}\s+[A-ZÉÈÊÀÂÎÔÛÇ][a-zA-Zéèêëàâäîïôöùûüç-]+/g) || [])];
+
+      return {
+        url: targetUrl,
+        sourceMode,
+        title,
+        metaDesc,
+        canonical,
+        robotsMeta,
+        htmlLang,
+        ogTitle,
+        ogDesc,
+        viewport,
+        headings,
+        h1List,
+        images,
+        missingAltCount,
+        internalLinks,
+        externalLinks,
+        schemas,
+        wordCount: words.length,
+        textExcerpt: cleanText.slice(0, 4500),
+        nap: {
+          phones: phoneMatches,
+          emails: emailMatches,
+          cities: postalMatches
+        }
+      };
+    }
+
+    // =========================================================================
+    // 6. AI CLIENT (PROXY PHP / GEMINI BUILTIN / GOOGLE AI STUDIO / GROQ / OR)
+    // =========================================================================
+    function extractJsonFromText(rawText) {
+      const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+        throw new Error('Réponse IA non structurée en JSON.');
+      }
+    }
+
+    async function callAI({ systemPrompt, userPrompt, expectJson = false, useGoogleSearch = false }) {
+      const provider = AI_SETTINGS.provider;
+
+      // 1. Relais serveur PHP sowaz.fr
+      if (provider === 'proxy_php' && SERVER_PROXY.available) {
+        const res = await fetchWithBackoff('./proxy.php?action=ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ systemPrompt, userPrompt, expectJson, useGoogleSearch }),
+          timeoutMs: 40000
+        }, 1);
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || `Erreur relais serveur HTTP ${res.status}`);
+        }
+        return data.text || '';
+      }
+
+      // 2. Gemini intégré (aperçu) ou Google AI Studio
+      if (provider === 'gemini_builtin' || provider === 'gemini_custom' || (provider === 'proxy_php' && !SERVER_PROXY.available)) {
+        const keyToUse = provider === 'gemini_custom' ? AI_SETTINGS.apiKey : apiKey;
+        const modelToUse = provider === 'gemini_custom'
+          ? (AI_SETTINGS.model || 'gemini-3.5-flash-lite')
+          : 'gemini-3.5-flash-lite';
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelToUse)}:generateContent?key=${encodeURIComponent(keyToUse)}`;
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+
+        if (useGoogleSearch) {
+          payload.tools = [{ google_search: {} }];
+        } else if (expectJson) {
+          payload.generationConfig = { responseMimeType: 'application/json' };
+        }
+
+        const res = await fetchWithBackoff(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          timeoutMs: 40000
+        }, 2);
+
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error?.message || `Erreur API Gemini HTTP ${res.status}`);
+        }
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      }
+
+      // 3. Groq ou OpenRouter (OpenAI-compatible)
+      const isGroq = provider === 'groq';
+      const endpoint = isGroq
+        ? 'https://api.groq.com/openai/v1/chat/completions'
+        : 'https://openrouter.ai/api/v1/chat/completions';
+
+      const model = AI_SETTINGS.model || (isGroq ? 'llama-3.3-70b-versatile' : 'meta-llama/llama-3.3-70b-instruct:free');
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${AI_SETTINGS.apiKey}`
+      };
+      if (!isGroq) {
+        headers['HTTP-Referer'] = window.location.origin || 'https://audit.sowaz.fr';
+        headers['X-Title'] = 'SEO & GEO Studio IA';
+      }
+
+      const body = {
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: 0.3
+      };
+      if (expectJson && isGroq) {
+        body.response_format = { type: 'json_object' };
+      }
+
+      const res = await fetchWithBackoff(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        timeoutMs: 40000
+      }, 1);
+
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error?.message || `Erreur API ${isGroq ? 'Groq' : 'OpenRouter'} HTTP ${res.status}`);
+      }
+      return data?.choices?.[0]?.message?.content || '';
+    }
+
+    // =========================================================================
+    // 7. FULL MULTI-AGENT AUDIT ORCHESTRATOR
+    // =========================================================================
+    function setAuditProgress(percent, statusText, activeStep) {
+      const box = document.getElementById('audit-progress-box');
+      box.classList.remove('hidden');
+      document.getElementById('progress-percent').textContent = `${percent}%`;
+      document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+      document.getElementById('progress-status-text').innerHTML = `
+        <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+        <span>${escapeHtml(statusText)}</span>
+      `;
+
+      for (let i = 1; i <= 4; i++) {
+        const badge = document.getElementById(`step-badge-${i}`);
+        if (!badge) continue;
+        if (i < activeStep) {
+          badge.className = 'px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 font-semibold border border-emerald-500/30';
+        } else if (i === activeStep) {
+          badge.className = 'px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-500 font-semibold border border-indigo-500/30';
+        } else {
+          badge.className = 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 text-slate-400 border border-slate-200 dark:border-slate-800';
+        }
+      }
+    }
+
+    function showExtractionBanner(type, title, desc) {
+      const banner = document.getElementById('extraction-warning-banner');
+      const icon = document.getElementById('extraction-warning-icon');
+      document.getElementById('extraction-warning-title').textContent = title;
+      document.getElementById('extraction-warning-desc').textContent = desc;
+
+      if (type === 'error') {
+        banner.className = 'rounded-2xl p-4 border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
+        icon.className = 'w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0 mt-0.5';
+        icon.innerHTML = '⚠️';
+      } else {
+        banner.className = 'rounded-2xl p-4 border border-cyan-500/40 bg-cyan-500/10 text-cyan-900 dark:text-cyan-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
+        icon.className = 'w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-500 flex items-center justify-center shrink-0 mt-0.5';
+        icon.innerHTML = 'ℹ️';
+      }
+      banner.classList.remove('hidden');
+    }
+
+    function hideExtractionBanner() {
+      document.getElementById('extraction-warning-banner').classList.add('hidden');
+    }
+
+    async function startFullAudit() {
+      const btn = document.getElementById('btn-run-audit');
+      hideExtractionBanner();
+
+      let targetUrl = '';
+      let keyword = '';
+      let rawHtml = '';
+      let sourceMode = 'HTML Direct';
+      let blocked403 = false;
+
+      if (APP_STATE.inputMode === 'url') {
+        targetUrl = document.getElementById('target-url-input').value.trim();
+        keyword = document.getElementById('target-keyword-input').value.trim();
+
+        if (!targetUrl) {
+          showToast('Veuillez saisir une URL valide (ex: https://sowaz.fr).', 'warning');
+          return;
+        }
+        if (!/^https?:\/\//i.test(targetUrl)) {
+          targetUrl = 'https://' + targetUrl;
+          document.getElementById('target-url-input').value = targetUrl;
+        }
+      } else {
+        targetUrl = document.getElementById('manual-url-input').value.trim() || 'https://page-collee.local/';
+        keyword = document.getElementById('manual-keyword-input').value.trim();
+        rawHtml = document.getElementById('manual-html-textarea').value.trim();
+        sourceMode = 'Code HTML Collé';
+
+        if (!rawHtml) {
+          showToast('Collez le code source HTML ou le texte de votre page avant de lancer l’analyse.', 'warning');
+          return;
+        }
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+
+      try {
+        setAuditProgress(15, 'Extraction du DOM, des balises meta et des schémas JSON-LD...', 1);
+
+        if (APP_STATE.inputMode === 'url') {
+          const fetched = await fetchUrlHtml(targetUrl);
+          rawHtml = fetched.html;
+          sourceMode = fetched.source;
+          blocked403 = fetched.blocked403;
+        }
+
+        const domMetrics = rawHtml
+          ? parseDomMetrics(rawHtml, targetUrl, sourceMode)
+          : parseDomMetrics(`<html><head><title>${escapeHtml(targetUrl)}</title></head><body></body></html>`, targetUrl, 'Repli Google Search');
+
+        APP_STATE.domMetrics = domMetrics;
+
+        // Step 2: PageSpeed, Root files & Sitemap Silos
+        setAuditProgress(42, 'Analyse PageSpeed Insights, fichiers racine & silos Sitemap XML...', 2);
+        let originUrl = '';
+        try {
+          originUrl = new URL(targetUrl).origin;
+        } catch (e) {}
+
+        const scope = document.getElementById('audit-scope-select')?.value || 'deep_silos';
+        const parseSitemapOpt = document.getElementById('opt-parse-sitemap')?.checked ?? true;
+        const sampleSilosOpt = (document.getElementById('opt-sample-silos')?.checked ?? true) && scope === 'deep_silos';
+
+        const [psiData, rootFiles] = await Promise.all([
+          APP_STATE.inputMode === 'url' ? fetchPageSpeedInsights(targetUrl) : Promise.resolve(null),
+          originUrl && APP_STATE.inputMode === 'url' ? probeDomainFiles(originUrl) : Promise.resolve(APP_STATE.rootFiles)
+        ]);
+
+        APP_STATE.psiData = psiData;
+        APP_STATE.rootFiles = rootFiles;
+
+        if (parseSitemapOpt && scope !== 'single_page' && rootFiles.sitemap?.exists) {
+          setAuditProgress(58, 'Cartographie des silos Services & Villes depuis sitemap.xml...', 2);
+          APP_STATE.sitemapData = await parseSitemapAndSilos(originUrl, rootFiles.sitemap.content, sampleSilosOpt);
+        } else {
+          APP_STATE.sitemapData = { totalUrls: 0, silos: { services: [], cities: [], blog: [], core: [] }, sampledService: null, sampledCity: null };
+        }
+
+        if (blocked403 && !rawHtml) {
+          showExtractionBanner(
+            'error',
+            'Pare-feu anti-bot / Limitation HTTP détectée sur le site cible',
+            'Le serveur cible a limité l’accès externe au HTML brut. L’audit exploite Google PageSpeed Insights et les données indexées sans inventer de fausses erreurs. Pour une inspection 100 % exacte du DOM, collez le code source (Ctrl+U).'
+          );
+        } else if (sourceMode.includes('Jina')) {
+          showExtractionBanner(
+            'info',
+            'Extraction via relais Markdown (balises <head> non incluses)',
+            'Le HTML brut étant protégé par CORS, le contenu éditorial a été extrait via Jina Reader. Les vérifications <title> et <meta> s’appuient sur Google Lighthouse.'
+          );
+        }
+
+        // Step 3: Multi-Agent AI Analysis
+        setAuditProgress(75, 'Exécution des agents SEO Technique, GEO/AEO, Schema.org & E-E-A-T...', 3);
+
+        const systemPrompt = `Tu es une équipe d'experts seniors en SEO technique, GEO (Generative Engine Optimization / AI Search), Schema.org JSON-LD, E-E-A-T et SEO local.
+Règles strictes :
+- Réponds UNIQUEMENT en français, avec un JSON valide respectant exactement la structure demandée.
+- Ne jamais inventer d'erreurs sur des balises non extraites si extractionMode indique "Repli Google Search" ou "Jina Reader" : appuie-toi sur les audits réels Google Lighthouse fournis.
+- Intègre l'analyse de l'architecture Sitemap XML et des silos sémantiques (Services & Villes) lorsqu'ils sont présents.
+- Chaque action du plan d'action doit être concrète, priorisée ("CRITIQUE", "HAUTE" ou "MOYENNE") et inclure un extrait de code prêt à copier-coller.`;
+
+        const auditContext = {
+          url: targetUrl,
+          targetKeyword: keyword || 'Non spécifié (déduire du contenu)',
+          extractionMode: sourceMode,
+          blocked403,
+          domMetrics: {
+            title: domMetrics.title,
+            titleLength: domMetrics.title.length,
+            metaDesc: domMetrics.metaDesc,
+            metaDescLength: domMetrics.metaDesc.length,
+            canonical: domMetrics.canonical,
+            robotsMeta: domMetrics.robotsMeta,
+            htmlLang: domMetrics.htmlLang,
+            ogTitle: domMetrics.ogTitle,
+            h1List: domMetrics.h1List,
+            headingsCount: domMetrics.headings.length,
+            headingsSample: domMetrics.headings.slice(0, 20),
+            imagesTotal: domMetrics.images.length,
+            imagesMissingAlt: domMetrics.missingAltCount,
+            internalLinks: domMetrics.internalLinks,
+            externalLinks: domMetrics.externalLinks,
+            wordCount: domMetrics.wordCount,
+            schemasDetected: domMetrics.schemas.map(s => s.type),
+            nap: domMetrics.nap,
+            textExcerpt: domMetrics.textExcerpt.slice(0, 2800)
+          },
+          lighthouse: psiData,
+          rootFiles: {
+            robotsExists: rootFiles.robots.exists,
+            robotsSnippet: rootFiles.robots.content.slice(0, 800),
+            llmsExists: rootFiles.llms.exists,
+            sitemapExists: rootFiles.sitemap.exists
+          },
+          sitemapSilos: {
+            totalUrls: APP_STATE.sitemapData.totalUrls,
+            servicesCount: APP_STATE.sitemapData.silos.services.length,
+            citiesCount: APP_STATE.sitemapData.silos.cities.length,
+            blogCount: APP_STATE.sitemapData.silos.blog.length,
+            coreCount: APP_STATE.sitemapData.silos.core.length,
+            sampledService: APP_STATE.sitemapData.sampledService,
+            sampledCity: APP_STATE.sitemapData.sampledCity
+          }
+        };
+
+        const userPrompt = `Analyse ces données d'audit et retourne UNIQUEMENT un objet JSON avec cette structure exacte :
+{
+  "globalScore": 78,
+  "verdict": "Verdict court en 1 phrase",
+  "executiveSummary": "Synthèse stratégique en 3 phrases couvrant la page, le sitemap/silos et la visibilité IA.",
+  "subscores": {
+    "technical": 80,
+    "content": 75,
+    "geo": 72,
+    "schema": 70,
+    "local": 82,
+    "performance": 85
+  },
+  "actions": [
+    {
+      "priority": "CRITIQUE",
+      "category": "GEO & AEO",
+      "title": "Titre précis du correctif",
+      "impact": "Impact attendu sur SEO ou citations IA",
+      "description": "Explication claire du problème et de la solution",
+      "codeSnippet": "Code prêt à copier-coller (HTML, JSON-LD, robots.txt ou .htaccess)"
+    }
+  ],
+  "geoSignals": [
+    { "label": "Nom du signal GEO", "status": "ok", "detail": "Analyse détaillée" }
+  ],
+  "eeat": {
+    "score": 76,
+    "experience": "Évaluation de l'expérience terrain",
+    "expertise": "Évaluation de l'expertise démontrée",
+    "authority": "Évaluation des signaux d'autorité",
+    "trust": "Évaluation des preuves de confiance"
+  },
+  "localRecommendations": [
+    { "title": "Action SEO Local", "detail": "Recommandation concrète" }
+  ],
+  "generatedLlmsTxt": "# Titre du site\\n> Description concise...\\n\\n## Pages principales\\n- ...",
+  "generatedRobotsTxt": "User-agent: *\\nAllow: /\\n..."
+}
+
+Données collectées :
+${JSON.stringify(auditContext)}`;
+
+        const aiRaw = await callAI({
+          systemPrompt,
+          userPrompt,
+          expectJson: !blocked403,
+          useGoogleSearch: blocked403 && AI_SETTINGS.provider !== 'groq' && AI_SETTINGS.provider !== 'openrouter'
+        });
+
+        setAuditProgress(95, 'Compilation du rapport interactif et des correctifs...', 4);
+        const parsedAudit = extractJsonFromText(aiRaw);
+        APP_STATE.auditData = parsedAudit;
+
+        renderAllAuditViews();
+        showToast('Audit multi-agents terminé avec succès !', 'success');
+      } catch (err) {
+        console.error('Audit error:', err);
+        showToast(`Erreur lors de l'audit : ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+        setTimeout(() => {
+          document.getElementById('audit-progress-box').classList.add('hidden');
+        }, 900);
+      }
+    }
+
+    // =========================================================================
+    // 8. RENDER ALL AUDIT VIEWS
+    // =========================================================================
+    function renderAllAuditViews() {
+      const audit = APP_STATE.auditData;
+      const dom = APP_STATE.domMetrics;
+      if (!audit || !dom) return;
+
+      // Global Score Ring
+      const score = Math.max(0, Math.min(100, Number(audit.globalScore) || 0));
+      const circumference = 326.7;
+      const offset = circumference - (score / 100) * circumference;
+      const ring = document.getElementById('global-score-ring');
+      ring.style.strokeDashoffset = offset;
+      ring.className = `score-ring ${score >= 80 ? 'text-emerald-500' : score >= 60 ? 'text-indigo-500' : 'text-amber-500'}`;
+
+      document.getElementById('global-score-value').textContent = score;
+      document.getElementById('global-score-verdict').textContent = audit.verdict || 'Audit complété';
+      document.getElementById('audited-url-display').textContent = dom.url;
+      document.getElementById('audit-extraction-badge').textContent = dom.sourceMode;
+      document.getElementById('executive-summary-text').textContent = audit.executiveSummary || '';
+
+      // 6 Subscores
+      const subs = audit.subscores || {};
+      const mapSub = [
+        ['tech', subs.technical ?? 75],
+        ['content', subs.content ?? 75],
+        ['geo', subs.geo ?? 70],
+        ['schema', subs.schema ?? 70],
+        ['local', subs.local ?? 75],
+        ['perf', APP_STATE.psiData?.perfScore ?? subs.performance ?? 80]
+      ];
+      mapSub.forEach(([key, val]) => {
+        const clamped = Math.max(0, Math.min(100, Number(val) || 0));
+        const elText = document.getElementById(`subscore-${key}`);
+        const elBar = document.getElementById(`bar-${key}`);
+        if (elText) elText.textContent = `${clamped}/100`;
+        if (elBar) elBar.style.width = `${clamped}%`;
+      });
+
+      // Action Plan
+      renderActionPlan('ALL');
+
+      // SERP Preview
+      document.getElementById('serp-preview-url').textContent = dom.url;
+      document.getElementById('serp-preview-title').textContent = dom.title || '(Aucune balise <title> détectée)';
+      document.getElementById('serp-preview-desc').textContent = dom.metaDesc || '(Aucune balise <meta name="description"> détectée — Google générera un extrait automatique).';
+      document.getElementById('serp-length-badge').textContent = `Title: ${dom.title.length} car. | Meta: ${dom.metaDesc.length} car.`;
+
+      // PageSpeed / CWV
+      const psi = APP_STATE.psiData;
+      document.getElementById('psi-status-badge').textContent = psi ? 'Lighthouse Mobile OK' : 'Non disponible';
+      document.getElementById('cwv-perf').textContent = psi ? `${psi.perfScore}/100` : '--';
+      document.getElementById('cwv-seo').textContent = psi ? `${psi.seoScore}/100` : '--';
+      document.getElementById('cwv-lcp').textContent = psi ? psi.lcp : '--';
+      document.getElementById('cwv-cls').textContent = psi ? psi.cls : '--';
+      document.getElementById('cwv-fcp').textContent = psi ? psi.fcp : '--';
+      document.getElementById('cwv-tbt').textContent = psi ? psi.tbt : '--';
+
+      // Technical Checklist
+      const checks = [
+        { label: 'Balise <title> (30–65 car.)', ok: dom.title.length >= 20 && dom.title.length <= 70, val: `${dom.title.length} caractères` },
+        { label: 'Meta Description (120–165 car.)', ok: dom.metaDesc.length >= 100 && dom.metaDesc.length <= 170, val: `${dom.metaDesc.length} caractères` },
+        { label: 'Balise H1 unique', ok: dom.h1List.length === 1, val: `${dom.h1List.length} H1 détecté(s)` },
+        { label: 'URL Canonique (rel="canonical")', ok: Boolean(dom.canonical), val: dom.canonical || 'Absente' },
+        { label: 'Attribut langue <html lang>', ok: Boolean(dom.htmlLang), val: dom.htmlLang || 'Non défini' },
+        { label: 'OpenGraph (og:title)', ok: Boolean(dom.ogTitle), val: dom.ogTitle ? 'Présent' : 'Absent' },
+        { label: 'Volume éditorial', ok: dom.wordCount >= 300, val: `${dom.wordCount} mots • ${dom.internalLinks} liens internes` }
+      ];
+
+      document.getElementById('technical-checklist-container').innerHTML = checks.map(c => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${c.ok ? 'bg-emerald-500/20 text-emerald-500' : 'bg-amber-500/20 text-amber-500'}">
+              ${c.ok ? '✓' : '!'}
+            </span>
+            <span class="font-medium">${escapeHtml(c.label)}</span>
+          </div>
+          <span class="font-mono text-xs text-slate-500 truncate max-w-[180px]">${escapeHtml(c.val)}</span>
+        </div>
+      `).join('');
+
+      // Headings Tree
+      document.getElementById('headings-count-badge').textContent = `${dom.headings.length} titre(s)`;
+      document.getElementById('headings-tree-list').innerHTML = dom.headings.length > 0
+        ? dom.headings.map(h => {
+            const indent = (parseInt(h.level.slice(1), 10) - 1) * 14;
+            return `<div style="padding-left:${indent}px" class="py-1 px-2 rounded bg-slate-50 dark:bg-slate-850 border border-slate-200/60 dark:border-slate-800 truncate">
+              <span class="text-indigo-500 font-bold mr-1.5">${h.level}</span>${escapeHtml(h.text)}
+            </div>`;
+          }).join('')
+        : '<p class="text-slate-400 font-sans">Aucune balise H1–H6 détectée.</p>';
+
+      // Images Audit
+      document.getElementById('images-alt-badge').textContent = `${dom.images.length} img (${dom.missingAltCount} sans alt)`;
+      document.getElementById('images-audit-list').innerHTML = dom.images.length > 0
+        ? dom.images.slice(0, 25).map(img => `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <span class="font-mono truncate max-w-[200px] text-slate-500">${escapeHtml(img.src || '(inline)')}</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${img.hasAlt ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">
+              ${img.hasAlt ? `ALT: ${escapeHtml(img.alt.slice(0, 35))}` : 'ALT manquant'}
+            </span>
+          </div>
+        `).join('')
+        : '<p class="text-slate-400">Aucune balise &lt;img&gt; détectée.</p>';
+
+      // Sitemap & Silos View
+      const sm = APP_STATE.sitemapData;
+      document.getElementById('sitemap-total-badge').textContent = `${sm.totalUrls} URL(s) indexée(s)`;
+      document.getElementById('silo-services-count').textContent = sm.silos.services.length;
+      document.getElementById('silo-cities-count').textContent = sm.silos.cities.length;
+      document.getElementById('silo-blog-count').textContent = sm.silos.blog.length;
+      document.getElementById('silo-core-count').textContent = sm.silos.core.length;
+
+      if (sm.totalUrls > 0) {
+        document.getElementById('sitemap-silos-details').innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="font-bold text-indigo-500">Silo Services (${sm.silos.services.length} URLs)</div>
+            <ul class="space-y-1 font-mono text-[11px] text-slate-500 max-h-36 overflow-y-auto">
+              ${sm.silos.services.slice(0, 12).map(u => `<li class="truncate">• ${escapeHtml(u)}</li>`).join('') || '<li>Aucune URL service détectée</li>'}
+            </ul>
+            ${sm.sampledService ? `<div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-emerald-500">Échantillon analysé : <strong>${escapeHtml(sm.sampledService.title)}</strong> (${sm.sampledService.wordCount} mots)</div>` : ''}
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="font-bold text-emerald-500">Silo Villes / Local (${sm.silos.cities.length} URLs)</div>
+            <ul class="space-y-1 font-mono text-[11px] text-slate-500 max-h-36 overflow-y-auto">
+              ${sm.silos.cities.slice(0, 12).map(u => `<li class="truncate">• ${escapeHtml(u)}</li>`).join('') || '<li>Aucune URL ville détectée</li>'}
+            </ul>
+            ${sm.sampledCity ? `<div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-emerald-500">Échantillon analysé : <strong>${escapeHtml(sm.sampledCity.title)}</strong> (${sm.sampledCity.wordCount} mots)</div>` : ''}
+          </div>
+        `;
+      } else {
+        document.getElementById('sitemap-silos-details').innerHTML = '<p class="text-slate-400">Aucune URL extraite depuis sitemap.xml (fichier non détecté ou option désactivée).</p>';
+      }
+
+      // GEO & AEO Tab
+      document.getElementById('geo-score-badge').textContent = `${subs.geo ?? 70}/100`;
+      const rf = APP_STATE.rootFiles;
+      document.getElementById('badge-root-robots').textContent = `/robots.txt : ${rf.robots.exists ? 'OK' : 'Non détecté'}`;
+      document.getElementById('badge-root-robots').className = `p-2 rounded-lg border text-center ${rf.robots.exists ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-500' : 'bg-slate-100 dark:bg-slate-850 border-slate-200 dark:border-slate-800 text-slate-400'}`;
+
+      document.getElementById('badge-root-llms').textContent = `/llms.txt : ${rf.llms.exists ? 'OK' : 'Absent'}`;
+      document.getElementById('badge-root-llms').className = `p-2 rounded-lg border text-center ${rf.llms.exists ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-500' : 'bg-amber-500/15 border-amber-500/30 text-amber-500'}`;
+
+      document.getElementById('badge-root-sitemap').textContent = `/sitemap.xml : ${rf.sitemap.exists ? 'OK' : 'Non détecté'}`;
+      document.getElementById('badge-root-sitemap').className = `p-2 rounded-lg border text-center ${rf.sitemap.exists ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-500' : 'bg-slate-100 dark:bg-slate-850 border-slate-200 dark:border-slate-800 text-slate-400'}`;
+
+      document.getElementById('geo-signals-list').innerHTML = (audit.geoSignals || []).map(sig => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+          <div class="font-bold text-cyan-500 mb-0.5">${escapeHtml(sig.label)}</div>
+          <p class="text-slate-600 dark:text-slate-300">${escapeHtml(sig.detail)}</p>
+        </div>
+      `).join('');
+
+      // AI Bots Matrix
+      const bots = [
+        { ua: 'GPTBot', vendor: 'OpenAI', role: 'Entraînement modèles GPT' },
+        { ua: 'OAI-SearchBot', vendor: 'OpenAI', role: 'Citations en direct ChatGPT Search' },
+        { ua: 'ClaudeBot', vendor: 'Anthropic', role: 'Indexation & citations Claude' },
+        { ua: 'PerplexityBot', vendor: 'Perplexity AI', role: 'Moteur de réponse Perplexity' },
+        { ua: 'Google-Extended', vendor: 'Google', role: 'Grounding Gemini & AI Overviews' }
+      ];
+      const robotsTxt = rf.robots.content || '';
+      document.getElementById('ai-bots-table-body').innerHTML = bots.map(b => {
+        const regex = new RegExp(`User-agent:\\s*${b.ua}[\\s\\S]*?(?=User-agent:|$)`, 'i');
+        const block = robotsTxt.match(regex)?.[0] || '';
+        const isDisallowed = /Disallow:\s*\/\s*$/m.test(block);
+        const statusHtml = !rf.robots.exists
+          ? '<span class="px-2 py-0.5 rounded bg-slate-500/15 text-slate-400">Par défaut (Autorisé)</span>'
+          : isDisallowed
+            ? '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-500 font-semibold">Bloqué (Disallow: /)</span>'
+            : '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-semibold">Autorisé</span>';
+        return `
+          <tr>
+            <td class="py-2.5 pr-4 font-mono font-bold text-indigo-400">${b.ua}</td>
+            <td class="py-2.5 pr-4">${b.vendor}</td>
+            <td class="py-2.5 pr-4 text-slate-500">${b.role}</td>
+            <td class="py-2.5">${statusHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('llms-txt-output').value = audit.generatedLlmsTxt || '';
+      document.getElementById('robots-txt-output').value = audit.generatedRobotsTxt || '';
+
+      // Schema.org Tab
+      document.getElementById('detected-schema-count').textContent = `${dom.schemas.length} schéma(s)`;
+      document.getElementById('detected-schemas-list').innerHTML = dom.schemas.length > 0
+        ? dom.schemas.map(s => `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-500">@type: ${escapeHtml(s.type)}</span>
+              <span class="text-[11px] font-mono text-slate-400">JSON-LD</span>
+            </div>
+            <pre class="p-2.5 rounded-lg bg-slate-950 text-slate-300 font-mono text-[11px] overflow-x-auto max-h-40">${escapeHtml(JSON.stringify(s.raw, null, 2))}</pre>
+          </div>
+        `).join('')
+        : '<p class="text-slate-400">Aucun balisage JSON-LD détecté sur cette page. Utilisez le générateur à droite pour en créer un.</p>';
+
+      // Content & EEAT Tab
+      const eeat = audit.eeat || {};
+      document.getElementById('eeat-score-badge').textContent = `${eeat.score ?? subs.content ?? 75}/100`;
+      document.getElementById('eeat-exp').textContent = eeat.experience || '--';
+      document.getElementById('eeat-expertise').textContent = eeat.expertise || '--';
+      document.getElementById('eeat-auth').textContent = eeat.authority || '--';
+      document.getElementById('eeat-trust').textContent = eeat.trust || '--';
+
+      // Local SEO Tab
+      document.getElementById('local-score-badge').textContent = `${subs.local ?? 75}/100`;
+      document.getElementById('nap-phones').textContent = dom.nap.phones.length ? dom.nap.phones.join(' • ') : 'Aucun numéro détecté';
+      document.getElementById('nap-emails').textContent = dom.nap.emails.length ? dom.nap.emails.join(' • ') : 'Aucun e-mail détecté';
+      document.getElementById('nap-geo-mentions').textContent = dom.nap.cities.length ? dom.nap.cities.join(', ') : 'Aucune adresse postale détectée en clair';
+
+      document.getElementById('local-recommendations-list').innerHTML = (audit.localRecommendations || []).map(rec => `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+          <div class="font-bold text-amber-500 mb-1">${escapeHtml(rec.title)}</div>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(rec.detail)}</p>
+        </div>
+      `).join('');
+    }
+
+    function filterActions(priority) {
+      document.querySelectorAll('.action-filter-btn').forEach(btn => {
+        const match = btn.textContent.trim().toUpperCase() === priority || (priority === 'ALL' && btn.textContent.trim() === 'Tout');
+        btn.className = match
+          ? 'action-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white'
+          : 'action-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-850 text-slate-600 dark:text-slate-300';
+      });
+      renderActionPlan(priority);
+    }
+
+    function renderActionPlan(filterPriority = 'ALL') {
+      const container = document.getElementById('action-plan-list');
+      const actions = APP_STATE.auditData?.actions || [];
+      const filtered = filterPriority === 'ALL'
+        ? actions
+        : actions.filter(a => (a.priority || '').toUpperCase() === filterPriority);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-400">Aucune action dans cette catégorie.</div>';
+        return;
+      }
+
+      const badgeStyles = {
+        CRITIQUE: 'bg-rose-500/15 text-rose-500 border-rose-500/30',
+        HAUTE: 'bg-amber-500/15 text-amber-500 border-amber-500/30',
+        MOYENNE: 'bg-cyan-500/15 text-cyan-500 border-cyan-500/30'
+      };
+
+      container.innerHTML = filtered.map((act, idx) => {
+        const prio = (act.priority || 'HAUTE').toUpperCase();
+        const codeId = `action-code-${idx}-${prio}`;
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${badgeStyles[prio] || badgeStyles.HAUTE}">${escapeHtml(prio)}</span>
+                <span class="text-xs font-semibold text-indigo-500">${escapeHtml(act.category || 'SEO')}</span>
+              </div>
+              <span class="text-[11px] font-medium text-emerald-500">${escapeHtml(act.impact || '')}</span>
+            </div>
+            <h3 class="text-sm font-bold">${escapeHtml(act.title)}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(act.description)}</p>
+            ${act.codeSnippet ? `
+              <div class="relative pt-1">
+                <button onclick="copyTextFromElement('${codeId}')" class="absolute top-3 right-2.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700">
+                  Copier le correctif
+                </button>
+                <pre id="${codeId}" class="p-3.5 rounded-xl bg-slate-950 text-emerald-300 font-mono text-[11px] overflow-x-auto border border-slate-800">${escapeHtml(act.codeSnippet)}</pre>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE GENERATORS (GEO FILES, SCHEMA, CLUSTER, COMPETITOR)
+    // =========================================================================
+    async function generateGeoFiles() {
+      const dom = APP_STATE.domMetrics;
+      if (!dom) {
+        showToast('Lancez d’abord un audit ou chargez la démo.', 'warning');
+        return;
+      }
+
+      showToast('Génération des fichiers /llms.txt et /robots.txt IA-friendly...', 'info');
+      try {
+        const raw = await callAI({
+          systemPrompt: 'Tu es un expert GEO (Generative Engine Optimization). Génère un fichier /llms.txt au format Markdown standard (llmstxt.org) et un fichier /robots.txt optimisé pour Google, GPTBot, OAI-SearchBot, ClaudeBot et PerplexityBot. Retourne un JSON {"llmsTxt": "...", "robotsTxt": "..."}.',
+          userPrompt: `Site : ${dom.url}\nTitre : ${dom.title}\nDescription : ${dom.metaDesc}\nTitres : ${dom.headings.slice(0, 12).map(h => h.text).join(' | ')}\nSilos Sitemap : ${JSON.stringify(APP_STATE.sitemapData.silos)}`,
+          expectJson: true
+        });
+        const parsed = extractJsonFromText(raw);
+        document.getElementById('llms-txt-output').value = parsed.llmsTxt || '';
+        document.getElementById('robots-txt-output').value = parsed.robotsTxt || '';
+        showToast('Fichiers /llms.txt et /robots.txt générés !', 'success');
+      } catch (e) {
+        showToast(`Erreur de génération GEO : ${e.message}`, 'error');
+      }
+    }
+
+    async function generateCustomSchema() {
+      const dom = APP_STATE.domMetrics;
+      if (!dom) {
+        showToast('Lancez d’abord un audit ou chargez la démo.', 'warning');
+        return;
+      }
+      const schemaType = document.getElementById('schema-type-select').value;
+      showToast(`Génération du balisage JSON-LD (${schemaType})...`, 'info');
+
+      try {
+        const raw = await callAI({
+          systemPrompt: 'Tu es un architecte Schema.org JSON-LD. Génère uniquement un objet JSON-LD valide et complet conforme aux directives Google Rich Results (sans balise <script>, uniquement le JSON pur).',
+          userPrompt: `Type demandé : ${schemaType}\nURL : ${dom.url}\nTitre : ${dom.title}\nDescription : ${dom.metaDesc}\nNAP : ${JSON.stringify(dom.nap)}\nExtrait contenu : ${dom.textExcerpt.slice(0, 1800)}`,
+          expectJson: true
+        });
+        const parsed = extractJsonFromText(raw);
+        document.getElementById('schema-generator-output').value = JSON.stringify(parsed, null, 2);
+        showToast('Schéma JSON-LD généré et prêt à copier !', 'success');
+      } catch (e) {
+        showToast(`Erreur Schema.org : ${e.message}`, 'error');
+      }
+    }
+
+    async function generateSemanticCluster() {
+      const topic = document.getElementById('cluster-topic-input').value.trim() || APP_STATE.domMetrics?.h1List?.[0] || '';
+      if (!topic) {
+        showToast('Saisissez un thème ou un mot-clé pilier.', 'warning');
+        return;
+      }
+
+      const container = document.getElementById('cluster-output-container');
+      container.innerHTML = '<div class="p-6 text-center text-indigo-500 font-semibold">Construction du cocon sémantique en cours...</div>';
+
+      try {
+        const raw = await callAI({
+          systemPrompt: 'Tu es un stratège SEO sémantique. Génère un cocon sémantique complet en JSON avec : {"pillarPage": {"title": "...", "slug": "...", "wordTarget": 2200, "outline": ["H2 1", "H2 2"]}, "satellites": [{"title": "...", "intent": "Informationnelle/Transactionnelle", "anchorText": "..."}], "paaQuestions": ["Question 1 ?"]}.',
+          userPrompt: `Thème pilier : ${topic}\nContexte site : ${APP_STATE.domMetrics?.url || 'Agence web & SEO'}`,
+          expectJson: true
+        });
+        const data = extractJsonFromText(raw);
+
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-500">Page Pilier Recommandée (${data.pillarPage?.wordTarget || 2000} mots)</div>
+            <div class="text-sm font-extrabold">${escapeHtml(data.pillarPage?.title || topic)}</div>
+            <div class="text-xs font-mono text-slate-400">Slug : ${escapeHtml(data.pillarPage?.slug || '')}</div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${(data.pillarPage?.outline || []).map(h => `<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]">${escapeHtml(h)}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${(data.satellites || []).map((sat, i) => `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-violet-500">Satellite #${i + 1}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800">${escapeHtml(sat.intent || 'SEO')}</span>
+                </div>
+                <div class="font-bold text-xs">${escapeHtml(sat.title)}</div>
+                <div class="text-[11px] text-slate-500">Ancre interne vers pilier : <code class="text-indigo-400">${escapeHtml(sat.anchorText || '')}</code></div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="font-bold text-cyan-500">Questions PAA (People Also Ask) à intégrer en FAQPage :</div>
+            <ul class="space-y-1 text-slate-600 dark:text-slate-300">
+              ${(data.paaQuestions || []).map(q => `<li>• ${escapeHtml(q)}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+        showToast('Cocon sémantique généré !', 'success');
+      } catch (e) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-rose-500/10 text-rose-500">${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    async function runCompetitorComparison() {
+      if (!APP_STATE.domMetrics) {
+        showToast('Auditez d’abord votre page ou chargez la démo.', 'warning');
+        return;
+      }
+      let compUrl = document.getElementById('competitor-url-input').value.trim();
+      if (!compUrl) {
+        showToast('Saisissez l’URL d’un concurrent à comparer.', 'warning');
+        return;
+      }
+      if (!/^https?:\/\//i.test(compUrl)) compUrl = 'https://' + compUrl;
+
+      const container = document.getElementById('competitor-results-container');
+      container.innerHTML = '<div class="p-6 text-center text-indigo-500 font-semibold">Analyse comparative face au concurrent en cours...</div>';
+
+      try {
+        const fetched = await fetchUrlHtml(compUrl);
+        if (!fetched.html) {
+          throw new Error('Impossible de lire le HTML du site concurrent (bloqué par son pare-feu).');
+        }
+        const compDom = parseDomMetrics(fetched.html, compUrl, fetched.source);
+        const myDom = APP_STATE.domMetrics;
+
+        const raw = await callAI({
+          systemPrompt: 'Tu es un consultant SEO compétitif. Compare deux pages web et retourne un JSON : {"summary": "Synthèse comparative", "advantages": ["Avantage 1"], "gapsToClose": ["Opportunité 1"]}.',
+          userPrompt: `Ma page : ${JSON.stringify({ url: myDom.url, title: myDom.title, words: myDom.wordCount, h2Count: myDom.headings.length, schemas: myDom.schemas.map(s => s.type) })}\nConcurrent : ${JSON.stringify({ url: compDom.url, title: compDom.title, words: compDom.wordCount, h2Count: compDom.headings.length, schemas: compDom.schemas.map(s => s.type), excerpt: compDom.textExcerpt.slice(0, 1500) })}`,
+          expectJson: true
+        });
+        const aiComp = extractJsonFromText(raw);
+        APP_STATE.competitorData = { compDom, aiComp };
+
+        container.innerHTML = `
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 dark:bg-slate-850 text-slate-400">
+                <tr>
+                  <th class="p-3">Critère</th>
+                  <th class="p-3 text-indigo-500">Votre Page</th>
+                  <th class="p-3 text-amber-500">Concurrent</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="p-3 font-semibold">Balise Title</td><td class="p-3">${escapeHtml(myDom.title)} (${myDom.title.length} car.)</td><td class="p-3">${escapeHtml(compDom.title)} (${compDom.title.length} car.)</td></tr>
+                <tr><td class="p-3 font-semibold">Volume de mots</td><td class="p-3 font-mono font-bold">${myDom.wordCount} mots</td><td class="p-3 font-mono font-bold">${compDom.wordCount} mots</td></tr>
+                <tr><td class="p-3 font-semibold">Titres H1–H6</td><td class="p-3 font-mono">${myDom.headings.length}</td><td class="p-3 font-mono">${compDom.headings.length}</td></tr>
+                <tr><td class="p-3 font-semibold">Liens internes</td><td class="p-3 font-mono">${myDom.internalLinks}</td><td class="p-3 font-mono">${compDom.internalLinks}</td></tr>
+                <tr><td class="p-3 font-semibold">Schémas JSON-LD</td><td class="p-3">${escapeHtml(myDom.schemas.map(s => s.type).join(', ') || 'Aucun')}</td><td class="p-3">${escapeHtml(compDom.schemas.map(s => s.type).join(', ') || 'Aucun')}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-4 p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs space-y-2">
+            <p class="font-semibold">${escapeHtml(aiComp.summary || '')}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+              <div>
+                <div class="font-bold text-emerald-500 mb-1">Vos points forts :</div>
+                <ul class="space-y-1">${(aiComp.advantages || []).map(a => `<li>✓ ${escapeHtml(a)}</li>`).join('')}</ul>
+              </div>
+              <div>
+                <div class="font-bold text-amber-500 mb-1">Opportunités pour dépasser le concurrent :</div>
+                <ul class="space-y-1">${(aiComp.gapsToClose || []).map(g => `<li>→ ${escapeHtml(g)}</li>`).join('')}</ul>
+              </div>
+            </div>
+          </div>
+        `;
+        showToast('Comparaison concurrentielle terminée !', 'success');
+      } catch (e) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-rose-500/10 text-rose-500 text-xs">${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // 10. REPORT BUILDERS (.MD & .PDF) & EMAIL-ONLY DISPATCH
+    // =========================================================================
+    function setExportModalStatus(type, message) {
+      const box = document.getElementById('export-modal-status');
+      if (!box) return;
+      if (!message) {
+        box.classList.add('hidden');
+        box.textContent = '';
+        return;
+      }
+      const styles = {
+        info: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-200',
+        success: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-200',
+        error: 'bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-200'
+      };
+      box.className = `p-3.5 rounded-xl text-xs leading-relaxed border ${styles[type] || styles.info}`;
+      box.innerHTML = message;
+      box.classList.remove('hidden');
+    }
+
+    function openExportModal() {
+      if (!APP_STATE.auditData || !APP_STATE.domMetrics) {
+        showToast('Lancez d’abord un audit ou chargez la démo avant d’envoyer un rapport.', 'warning');
+        return;
+      }
+      setExportModalStatus(null, '');
+      const modal = document.getElementById('export-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExportModal() {
+      const modal = document.getElementById('export-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleAllExportSections(checked) {
+      document.querySelectorAll('.export-section-cb').forEach(cb => {
+        cb.checked = checked;
+      });
+    }
+
+    function getSelectedExportSections() {
+      return Array.from(document.querySelectorAll('.export-section-cb:checked')).map(cb => cb.value);
+    }
+
+    function buildSelectedMarkdownReport(selectedSections) {
+      const audit = APP_STATE.auditData;
+      const dom = APP_STATE.domMetrics;
+      const subs = audit.subscores || {};
+      const lines = [
+        `# Rapport d'Audit SEO, Sitemap & GEO — ${dom.url}`,
+        `> Généré le ${new Date().toLocaleDateString('fr-FR')} via **SEO & GEO Studio IA** — Propulsé par [sowaz.fr](https://sowaz.fr)`,
+        ``,
+        `**Score Global : ${audit.globalScore}/100** — *${audit.verdict || ''}*`,
+        ``
+      ];
+
+      if (selectedSections.includes('overview')) {
+        lines.push(
+          `## 1. Synthèse Exécutive & Plan d'Action Priorisé`,
+          `${audit.executiveSummary || ''}`,
+          ``,
+          `- **SEO Technique :** ${subs.technical ?? '--'}/100`,
+          `- **Contenu & E-E-A-T :** ${subs.content ?? '--'}/100`,
+          `- **GEO & Visibilité IA :** ${subs.geo ?? '--'}/100`,
+          `- **Schema.org JSON-LD :** ${subs.schema ?? '--'}/100`,
+          `- **SEO Local & NAP :** ${subs.local ?? '--'}/100`,
+          `- **Performance & CWV :** ${APP_STATE.psiData?.perfScore ?? subs.performance ?? '--'}/100`,
+          ``
+        );
+        (audit.actions || []).forEach((act, idx) => {
+          lines.push(`### ${idx + 1}. [${act.priority}] ${act.title} (${act.category})`);
+          lines.push(`${act.description}`);
+          if (act.codeSnippet) {
+            lines.push('```html', act.codeSnippet, '```');
+          }
+          lines.push('');
+        });
+      }
+
+      if (selectedSections.includes('technical')) {
+        const sm = APP_STATE.sitemapData;
+        lines.push(
+          `## 2. SEO Technique, Core Web Vitals & Silos Sitemap`,
+          `- **Title (${dom.title.length} car.) :** ${dom.title}`,
+          `- **Meta Description (${dom.metaDesc.length} car.) :** ${dom.metaDesc}`,
+          `- **Canonical :** ${dom.canonical || 'Absente'}`,
+          `- **Volume éditorial :** ${dom.wordCount} mots | ${dom.internalLinks} liens internes | ${dom.images.length} images (${dom.missingAltCount} sans alt)`,
+          `- **Sitemap XML :** ${sm.totalUrls} URLs (Services : ${sm.silos.services.length}, Villes : ${sm.silos.cities.length}, Blog : ${sm.silos.blog.length})`,
+          ``
+        );
+      }
+
+      if (selectedSections.includes('geo')) {
+        lines.push(
+          `## 3. GEO & AEO (Visibilité Moteurs IA)`,
+          `- **robots.txt :** ${APP_STATE.rootFiles.robots.exists ? 'Présent' : 'Non détecté'}`,
+          `- **llms.txt :** ${APP_STATE.rootFiles.llms.exists ? 'Présent' : 'Absent'}`,
+          ``
+        );
+        (audit.geoSignals || []).forEach(s => {
+          lines.push(`- **${s.label} :** ${s.detail}`);
+        });
+        lines.push('');
+      }
+
+      if (selectedSections.includes('schema')) {
+        lines.push(
+          `## 4. Données Structurées Schema.org JSON-LD`,
+          `- **Schémas détectés :** ${dom.schemas.map(s => s.type).join(', ') || 'Aucun'}`,
+          ``
+        );
+      }
+
+      if (selectedSections.includes('content')) {
+        const eeat = audit.eeat || {};
+        lines.push(
+          `## 5. Contenu & E-E-A-T (${eeat.score ?? '--'}/100)`,
+          `- **Expérience :** ${eeat.experience || '--'}`,
+          `- **Expertise :** ${eeat.expertise || '--'}`,
+          `- **Autorité :** ${eeat.authority || '--'}`,
+          `- **Fiabilité :** ${eeat.trust || '--'}`,
+          ``
+        );
+      }
+
+      if (selectedSections.includes('local')) {
+        lines.push(
+          `## 6. SEO Local & Cohérence NAP`,
+          `- **Téléphones :** ${dom.nap.phones.join(', ') || 'Aucun'}`,
+          `- **Emails :** ${dom.nap.emails.join(', ') || 'Aucun'}`,
+          ``
+        );
+        (audit.localRecommendations || []).forEach(r => {
+          lines.push(`- **${r.title} :** ${r.detail}`);
+        });
+        lines.push('');
+      }
+
+      if (selectedSections.includes('competitor') && APP_STATE.competitorData) {
+        const { compDom, aiComp } = APP_STATE.competitorData;
+        lines.push(
+          `## 7. Comparateur Concurrent (${compDom.url})`,
+          `${aiComp.summary || ''}`,
+          ``
+        );
+      }
+
+      lines.push(`---`, `*Audit généré par [sowaz.fr](https://sowaz.fr) — Agence Web, SEO & IA*`);
+      return lines.join('\n');
+    }
+
+    function buildSelectedPdfBase64(selectedSections) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        throw new Error('Bibliothèque jsPDF indisponible. Vérifiez votre connexion Internet ou désactivez le bloqueur de scripts.');
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const audit = APP_STATE.auditData;
+      const dom = APP_STATE.domMetrics;
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const maxLineWidth = pageWidth - margin * 2;
+      let y = 26;
+
+      const drawHeaderAndFooter = (pageNum) => {
+        doc.setFillColor(15, 23, 42);
+        doc.rect(0, 0, pageWidth, 16, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text('SEO & GEO Studio IA — Rapport d\'Audit', margin, 10.5);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Propulse par sowaz.fr - https://sowaz.fr', pageWidth - margin, 10.5, { align: 'right' });
+
+        doc.setDrawColor(203, 213, 225);
+        doc.line(margin, pageHeight - 13, pageWidth - margin, pageHeight - 13);
+        doc.setTextColor(100, 116, 139);
+        doc.setFontSize(8);
+        doc.text('Concu et propulse par sowaz.fr (https://sowaz.fr) — Agence Web, SEO & IA', margin, pageHeight - 8);
+        doc.text(`Page ${pageNum}`, pageWidth - margin, pageHeight - 8, { align: 'right' });
+      };
+
+      let pageNumber = 1;
+      drawHeaderAndFooter(pageNumber);
+
+      const ensureSpace = (needed = 12) => {
+        if (y + needed > pageHeight - 18) {
+          doc.addPage();
+          pageNumber++;
+          drawHeaderAndFooter(pageNumber);
+          y = 24;
+        }
+      };
+
+      const addHeading = (text) => {
+        ensureSpace(14);
+        y += 3;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.setTextColor(79, 70, 229);
+        doc.text(text, margin, y);
+        y += 6;
+      };
+
+      const addParagraph = (text, isBold = false) => {
+        if (!text) return;
+        const normalized = String(text)
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/[\u2013\u2014]/g, '-')
+          .replace(/\u2026/g, '...')
+          .replace(/\u2022/g, '-');
+        doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(30, 41, 59);
+        const wrapped = doc.splitTextToSize(normalized, maxLineWidth);
+        wrapped.forEach(line => {
+          ensureSpace(6);
+          doc.text(line, margin, y);
+          y += 5;
+        });
+        y += 1.5;
+      };
+
+      addHeading(`URL Auditee : ${dom.url}`);
+      addParagraph(`Score Global : ${audit.globalScore}/100 — ${audit.verdict || ''}`, true);
+
+      if (selectedSections.includes('overview')) {
+        addHeading('1. Synthese Executive & Plan d\'Action');
+        addParagraph(audit.executiveSummary || '');
+        (audit.actions || []).forEach((act, idx) => {
+          addParagraph(`${idx + 1}. [${act.priority}] ${act.title} (${act.category})`, true);
+          addParagraph(act.description);
+        });
+      }
+
+      if (selectedSections.includes('technical')) {
+        const sm = APP_STATE.sitemapData;
+        addHeading('2. SEO Technique, Core Web Vitals & Silos Sitemap');
+        addParagraph(`Title (${dom.title.length} car.) : ${dom.title}`);
+        addParagraph(`Meta Description (${dom.metaDesc.length} car.) : ${dom.metaDesc}`);
+        addParagraph(`Volume : ${dom.wordCount} mots | Liens internes : ${dom.internalLinks} | Images : ${dom.images.length} (${dom.missingAltCount} sans alt)`);
+        addParagraph(`Sitemap XML : ${sm.totalUrls} URLs (Services : ${sm.silos.services.length}, Villes : ${sm.silos.cities.length}, Blog : ${sm.silos.blog.length})`);
+      }
+
+      if (selectedSections.includes('geo')) {
+        addHeading('3. GEO & AEO (Visibilite Moteurs IA)');
+        addParagraph(`robots.txt : ${APP_STATE.rootFiles.robots.exists ? 'Present' : 'Non detecte'} | llms.txt : ${APP_STATE.rootFiles.llms.exists ? 'Present' : 'Absent'}`);
+        (audit.geoSignals || []).forEach(s => {
+          addParagraph(`• ${s.label} : ${s.detail}`);
+        });
+      }
+
+      if (selectedSections.includes('schema')) {
+        addHeading('4. Donnees Structurees Schema.org JSON-LD');
+        addParagraph(`Schemas detectes : ${dom.schemas.map(s => s.type).join(', ') || 'Aucun'}`);
+      }
+
+      if (selectedSections.includes('content')) {
+        const eeat = audit.eeat || {};
+        addHeading(`5. Contenu & E-E-A-T (${eeat.score ?? '--'}/100)`);
+        addParagraph(`Experience : ${eeat.experience || '--'}`);
+        addParagraph(`Expertise : ${eeat.expertise || '--'}`);
+        addParagraph(`Autorite : ${eeat.authority || '--'}`);
+        addParagraph(`Fiabilite : ${eeat.trust || '--'}`);
+      }
+
+      if (selectedSections.includes('local')) {
+        addHeading('6. SEO Local & Coherence NAP');
+        addParagraph(`Telephones : ${dom.nap.phones.join(', ') || 'Aucun'} | Emails : ${dom.nap.emails.join(', ') || 'Aucun'}`);
+        (audit.localRecommendations || []).forEach(r => {
+          addParagraph(`• ${r.title} : ${r.detail}`);
+        });
+      }
+
+      if (selectedSections.includes('competitor') && APP_STATE.competitorData) {
+        addHeading(`7. Comparateur Concurrent (${APP_STATE.competitorData.compDom.url})`);
+        addParagraph(APP_STATE.competitorData.aiComp.summary || '');
+      }
+
+      const dataUri = doc.output('datauristring');
+      return dataUri.split(',')[1];
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    async function sendAuditReportByEmail(format) {
+      const emailInput = document.getElementById('export-recipient-email');
+      const recipientEmail = (emailInput?.value || '').trim();
+
+      if (!recipientEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
+        const msg = 'Veuillez saisir une adresse e-mail valide pour recevoir le rapport.';
+        setExportModalStatus('error', `<strong>Adresse manquante :</strong> ${escapeHtml(msg)}`);
+        showToast(msg, 'warning');
+        emailInput?.focus();
+        return;
+      }
+
+      const selected = getSelectedExportSections();
+      if (selected.length === 0) {
+        const msg = 'Cochez au moins une section à inclure dans le rapport.';
+        setExportModalStatus('error', `<strong>Aucune section :</strong> ${escapeHtml(msg)}`);
+        showToast(msg, 'warning');
+        return;
+      }
+
+      if (!SERVER_PROXY.available) {
+        await detectServerProxy(false);
+      }
+
+      if (!SERVER_PROXY.available) {
+        const msg = "Le relais serveur ./proxy.php n'est pas accessible depuis cette page. Vérifiez que index.html et proxy.php sont bien dans le même dossier sur audit.sowaz.fr.";
+        setExportModalStatus('error', `<strong>Relais serveur introuvable :</strong> ${escapeHtml(msg)}`);
+        showToast(msg, 'warning');
+        return;
+      }
+
+      if (!SERVER_PROXY.mailReady) {
+        const msg = "Mettez à jour proxy.php sur audit.sowaz.fr avec la dernière version (l'ancien proxy.php ne gère pas l'envoi d'e-mails).";
+        setExportModalStatus('error', `<strong>Version proxy.php obsolète :</strong> ${escapeHtml(msg)}`);
+        showToast(msg, 'error');
+        return;
+      }
+
+      const btnMd = document.getElementById('btn-send-md-email');
+      const btnPdf = document.getElementById('btn-send-pdf-email');
+      btnMd.disabled = true;
+      btnPdf.disabled = true;
+
+      try {
+        setExportModalStatus('info', `Génération et expédition du rapport <strong>.${format.toUpperCase()}</strong> vers <strong>${escapeHtml(recipientEmail)}</strong>...`);
+
+        let slug = 'audit-seo-geo';
+        try {
+          slug = new URL(APP_STATE.domMetrics.url).hostname.replace(/[^a-z0-9.-]/gi, '-');
+        } catch (e) {}
+
+        const filename = `rapport-seo-geo-${slug}.${format}`;
+        const fileBase64 = format === 'pdf'
+          ? buildSelectedPdfBase64(selected)
+          : utf8ToBase64(buildSelectedMarkdownReport(selected));
+
+        const response = await fetchWithBackoff('./proxy.php?action=send_report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            recipientEmail,
+            format,
+            filename,
+            fileBase64,
+            auditedUrl: APP_STATE.domMetrics?.url || '',
+            globalScore: APP_STATE.auditData?.globalScore ?? '--',
+            selectedSections: selected
+          }),
+          timeoutMs: 25000
+        }, 1);
+
+        const rawResponse = await response.text();
+        let result = {};
+        try {
+          result = JSON.parse(rawResponse);
+        } catch (e) {
+          throw new Error(`Réponse serveur non-JSON (HTTP ${response.status}) : ${rawResponse.slice(0, 180)}`);
+        }
+
+        if (!response.ok || result.error) {
+          throw new Error(result.error || `Erreur serveur HTTP ${response.status}`);
+        }
+
+        setExportModalStatus('success', `<strong>Succès :</strong> ${escapeHtml(result.message || `Rapport .${format.toUpperCase()} envoyé à ${recipientEmail} !`)}`);
+        showToast(`Rapport .${format.toUpperCase()} envoyé par e-mail à ${recipientEmail} !`, 'success');
+        setTimeout(() => closeExportModal(), 1800);
+      } catch (err) {
+        setExportModalStatus('error', `<strong>Échec de l'envoi :</strong> ${escapeHtml(err.message)}<br><span class="opacity-80">Diagnostic direct : ouvrez <code>./proxy.php?action=test_mail</code> dans un nouvel onglet.</span>`);
+        showToast(`Échec de l'envoi d'e-mail : ${err.message}`, 'error');
+      } finally {
+        btnMd.disabled = false;
+        btnPdf.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 11. DEMO AUDIT DATA
+    // =========================================================================
+    function loadDemoAudit() {
+      const demoUrl = 'https://sowaz.fr/services/creation-site-vitrine';
+      document.getElementById('target-url-input').value = demoUrl;
+      document.getElementById('target-keyword-input').value = 'création site vitrine Nantes';
+
+      APP_STATE.domMetrics = {
+        url: demoUrl,
+        sourceMode: 'Démonstration Complète',
+        title: 'Création de Site Vitrine à Nantes | Agence Web & SEO sowaz.fr',
+        metaDesc: 'Confiez la création de votre site vitrine à Nantes à sowaz.fr. Design sur-mesure, performance Astro ultra-rapide, SEO local et visibilité IA (GEO).',
+        canonical: demoUrl,
+        robotsMeta: 'index, follow',
+        htmlLang: 'fr',
+        ogTitle: 'Création de Site Vitrine à Nantes — sowaz.fr',
+        ogDesc: 'Sites vitrines performants conçus pour convertir et dominer Google & ChatGPT Search.',
+        viewport: 'width=device-width, initial-scale=1.0',
+        headings: [
+          { level: 'H1', text: 'Création de site vitrine sur-mesure à Nantes' },
+          { level: 'H2', text: 'Pourquoi choisir une architecture moderne et ultra-rapide ?' },
+          { level: 'H2', text: 'Notre méthodologie SEO & GEO intégrée dès la conception' },
+          { level: 'H3', text: '1. Audit sémantique et architecture en silos' },
+          { level: 'H3', text: '2. Données structurées Schema.org et compatibilité IA' },
+          { level: 'H2', text: 'Questions fréquentes sur la création de site vitrine' }
+        ],
+        h1List: ['Création de site vitrine sur-mesure à Nantes'],
+        images: [
+          { src: '/images/service-creation-web.webp', alt: 'Création site vitrine Nantes studio sowaz.fr', hasAlt: true },
+          { src: '/images/nantes-metropole.webp', alt: 'Agence web Nantes Métropole', hasAlt: true }
+        ],
+        missingAltCount: 0,
+        internalLinks: 18,
+        externalLinks: 2,
+        schemas: [
+          {
+            type: 'Service, LocalBusiness',
+            raw: {
+              '@context': 'https://schema.org',
+              '@type': 'Service',
+              name: 'Création de site vitrine à Nantes',
+              provider: { '@type': 'LocalBusiness', name: 'sowaz.fr', areaServed: 'Nantes Métropole' }
+            }
+          }
+        ],
+        wordCount: 1140,
+        textExcerpt: 'Création de site vitrine sur-mesure à Nantes avec sowaz.fr...',
+        nap: {
+          phones: ['02 40 00 00 00'],
+          emails: ['contact@sowaz.fr'],
+          cities: ['44000 Nantes']
+        }
+      };
+
+      APP_STATE.psiData = {
+        perfScore: 98,
+        seoScore: 100,
+        lcp: '1,1 s',
+        cls: '0,00',
+        fcp: '0,6 s',
+        tbt: '10 ms'
+      };
+
+      APP_STATE.rootFiles = {
+        robots: { exists: true, content: 'User-agent: *\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nSitemap: https://sowaz.fr/sitemap.xml', source: 'Démo' },
+        llms: { exists: true, content: '# sowaz.fr\n> Agence Web, SEO & IA à Nantes.', source: 'Démo' },
+        sitemap: { exists: true, content: '<urlset></urlset>', url: 'https://sowaz.fr/sitemap.xml', source: 'Démo' }
+      };
+
+      APP_STATE.sitemapData = {
+        totalUrls: 28,
+        silos: {
+          services: [
+            'https://sowaz.fr/services/creation-site-vitrine',
+            'https://sowaz.fr/services/referencement-seo-nantes',
+            'https://sowaz.fr/services/ia-communication'
+          ],
+          cities: [
+            'https://sowaz.fr/agence-web/nantes',
+            'https://sowaz.fr/agence-web/saint-herblain',
+            'https://sowaz.fr/agence-web/reze',
+            'https://sowaz.fr/agence-web/vertou'
+          ],
+          blog: [
+            'https://sowaz.fr/blog/optimiser-site-geo-chatgpt'
+          ],
+          core: [
+            'https://sowaz.fr/',
+            'https://sowaz.fr/contact'
+          ]
+        },
+        sampledService: { url: 'https://sowaz.fr/services/referencement-seo-nantes', title: 'Référencement SEO à Nantes — sowaz.fr', h1: 'Agence SEO à Nantes', wordCount: 1280 },
+        sampledCity: { url: 'https://sowaz.fr/agence-web/nantes', title: 'Agence Web Nantes — Création de sites & SEO', h1: 'Votre agence web à Nantes', wordCount: 980 }
+      };
+
+      APP_STATE.auditData = {
+        globalScore: 89,
+        verdict: 'Excellente architecture Astro & GEO — quelques optimisations à fort levier identifiées.',
+        executiveSummary: 'La page présente une vitesse exemplaire (98/100 Lighthouse), un maillage en silos Services/Villes cohérent et un fichier llms.txt actif. L’ajout d’un schéma FAQPage et d’un bloc de réponse directe chiffrée maximisera les citations dans Google AI Overviews et ChatGPT Search.',
+        subscores: {
+          technical: 92,
+          content: 86,
+          geo: 88,
+          schema: 84,
+          local: 90,
+          performance: 98
+        },
+        actions: [
+          {
+            priority: 'HAUTE',
+            category: 'Schema.org JSON-LD',
+            title: 'Ajouter un balisage FAQPage sur les questions fréquentes',
+            impact: '+15 % de visibilité SERP & extraction directe par les moteurs IA',
+            description: 'La section H2 « Questions fréquentes » est bien présente dans le DOM mais n’est pas encore déclarée en JSON-LD FAQPage.',
+            codeSnippet: '<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "FAQPage",\n  "mainEntity": [{\n    "@type": "Question",\n    "name": "Quel est le délai de création d\'un site vitrine à Nantes ?",\n    "acceptedAnswer": {\n      "@type": "Answer",\n      "text": "La conception et mise en ligne d\'un site vitrine sur-mesure prend entre 3 et 5 semaines."\n    }\n  }]\n}\n<\/script>'
+          },
+          {
+            priority: 'MOYENNE',
+            category: 'GEO & AEO',
+            title: 'Ajouter un encadré « En bref (TL;DR) » de 50 mots sous le H1',
+            impact: 'Augmente le taux de citation mot pour mot dans Perplexity et Gemini',
+            description: 'Les LLM privilégient les synthèses factuelles immédiatement placées après le titre principal avec délais, livrables et zone géographique.',
+            codeSnippet: '<aside class="tldr-box">\n  <strong>En bref :</strong> sowaz.fr conçoit des sites vitrines ultra-rapides à Nantes (score Lighthouse > 95/100) avec SEO technique, silos locaux et optimisation GEO intégrés.\n</aside>'
+          }
+        ],
+        geoSignals: [
+          { label: 'Fichier /llms.txt', status: 'ok', detail: 'Présent à la racine et structuré pour les LLM.' },
+          { label: 'Accès OAI-SearchBot & ClaudeBot', status: 'ok', detail: 'Crawlers IA autorisés dans robots.txt.' },
+          { label: 'Citabilité des passages', status: 'ok', detail: 'Structure H2/H3 claire et orientée questions-réponses.' }
+        ],
+        eeat: {
+          score: 86,
+          experience: 'Réalisations concrètes et méthodologie détaillée sur Nantes Métropole.',
+          expertise: 'Maîtrise technique démontrée (Astro, Core Web Vitals, SEO sémantique).',
+          authority: 'Architecture en silos Services + Communes renforçant la légitimité thématique.',
+          trust: 'Coordonnées NAP claires, mentions légales et transparence des livrables.'
+        },
+        localRecommendations: [
+          { title: 'Maillage croisé Silo Services ↔ Silo Communes', detail: 'Relier chaque page commune (Saint-Herblain, Rezé, Vertou) vers la page pilier Création de site vitrine avec des ancres variées.' },
+          { title: 'Posts Google Business Profile hebdomadaires', detail: 'Publier chaque nouvelle étude de cas client nantais sur la fiche GBP avec lien vers la page service correspondante.' }
+        ],
+        generatedLlmsTxt: APP_STATE.rootFiles.llms.content,
+        generatedRobotsTxt: APP_STATE.rootFiles.robots.content
+      };
+
+      renderAllAuditViews();
+      showToast('Audit de démonstration chargé !', 'success');
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      detectServerProxy(false);
+    });
+  </script>
+</body>
+</html>
