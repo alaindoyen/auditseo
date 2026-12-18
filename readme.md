@@ -1,8 +1,8 @@
-# 🚀 SEO & GEO Studio IA — Suite d'Audit Multi-Agents (V2.4)
+# 🚀 SEO & GEO Studio IA — Suite d'Audit Multi-Agents (V2.6)
 
-**Plateforme complète d'audit SEO Technique, Sitemap & Silos, GEO/AEO (AI Search), Schema.org JSON-LD, E-E-A-T et SEO Local — 100 % gratuite, haute disponibilité (Failover Gemini ↔ Groq) et prête pour la génération de prospects.**
+**Plateforme complète d'audit SEO Technique, Sitemap & Silos, GEO/AEO (AI Search), Schema.org JSON-LD, E-E-A-T et SEO Local — multilingue (FR / EN / ES), 100 % gratuite, haute disponibilité (Failover Gemini ↔ Groq) et prête pour la génération de prospects.**
 
-[Présentation](#-présentation) • [Nouveautés V2.4](#-historique-des-versions-changelog) • [Architecture](#-architecture-technique) • [Les 7 Modules](#-les-7-modules-daudit-intégrés) • [Lead-Gen E-mail](#-système-de-rapports-par-e-mail-lead-gen) • [Installation](#-installation--déploiement)
+[Présentation](#-présentation) • [Nouveautés V2.6](#-historique-des-versions-changelog) • [Architecture](#-architecture-technique) • [Les 7 Modules](#-les-7-modules-daudit-intégrés) • [Lead-Gen E-mail](#-système-de-rapports-par-e-mail-lead-gen) • [Installation](#-installation--déploiement)
 
 ---
 
@@ -32,14 +32,27 @@ Contrairement aux auditeurs classiques limités aux balises HTML de la page d'ac
 * **Les données officielles Google Lighthouse** via l'API publique gratuite **PageSpeed Insights** (Scores Performance/SEO + Core Web Vitals `LCP`, `CLS`, `FCP`, `TBT`).
 * **L'exploration de l'architecture globale du site** via `/sitemap.xml` avec classification automatique par **silos sémantiques** (*Services*, *Villes/Local*, *Blog*, *Core*) et échantillonnage multi-pages.
 * **L'optimisation pour les moteurs IA (GEO / AEO)** : audit des permissions crawlers (`GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`), détection et génération en 1 clic de `/llms.txt` et `/robots.txt`.
-* **Une haute disponibilité gratuite (Failover V2.4)** : bascule automatique entre **Google AI Studio (`gemini-3.5-flash-lite`)** et **Groq Cloud (`llama-3.3-70b-versatile`)** dès qu'un plafond de requêtes (`HTTP 429`) est atteint.
+* **Une haute disponibilité gratuite (Failover V2.5.1)** : bascule automatique entre **Google Gemini (`gemini-3.5-flash-lite` / `gemini-2.5-flash`, clés `AIza*` et Vertex Express `AQ.*`)** et **Groq Cloud (`openai/gpt-oss-120b` / `openai/gpt-oss-20b` + auto-découverte `/v1/models`)** dès qu'un plafond ou une erreur API survient.
 * **Un tunnel d'acquisition client intégré** : les rapports `.MD` et `.PDF` personnalisables sont expédiés exclusivement par e-mail au visiteur, avec copie cachée (**CCI / Bcc**) systématique vers `contact@sowaz.fr`.
 
 ---
 
 ## 🆕 Historique des Versions (Changelog)
 
-### **V2.4 (Actuelle) — Bascule Automatique Multi-API (Failover Gemini ↔ Groq)**
+### **V2.6 (Actuelle) — Interface Multilingue (FR par défaut / EN / ES) & Rapports Localisés**
+* **Sélecteur de langue intégré dans le header (`FR` | `EN` | `ES`) :** Interface par défaut en français avec bascule instantanée vers l'anglais ou l'espagnol (sauvegardée dans `localStorage`).
+* **Prompts IA, générateurs & rapports multilingues :** L'audit IA, les générateurs (`Schema.org`, `/llms.txt`, `Cocon sémantique`, `Comparateur`), les exports `.MD` / `.PDF` et l'e-mail envoyé via `proxy.php?action=send_report` s'adaptent automatiquement à la langue choisie.
+
+### **V2.5.1 — Migration Groq (`openai/gpt-oss-120b`) & Diagnostic Multi-Endpoints**
+* **Remplacement des modèles Groq retirés (août 2026) :** Migration de `llama-3.3-70b-versatile` / `llama-3.1-8b-instant` vers **`openai/gpt-oss-120b`** et **`openai/gpt-oss-20b`**, avec auto-découverte automatique via `GET /openai/v1/models` en cas d'erreur `404`.
+* **Diagnostic complet `?action=test_ai` :** Affiche l'ensemble des tentatives (endpoints Vertex Express / AI Studio et modèles) pour identifier immédiatement une clé expirée ou révoquée.
+
+### **V2.5 — Fiabilisation IA Gemini (`AIza*` / `AQ.*`) & Groq + Diagnostic `?action=test_ai`**
+* **Routage intelligent Gemini :** Prise en charge native des nouvelles clés Google au format `AQ.` (Vertex AI Express `aiplatform.googleapis.com`) et des clés `AIza*` (`generativelanguage.googleapis.com`) avec bascule automatique entre les deux endpoints, suppression du `Referer` bloquant et extraction multi-parts (compatible modèles *thinking*).
+* **Tolérance aux pannes Groq :** Repli automatique sans `response_format: json_object` en cas d'erreur HTTP `400`, et bascule vers `llama-3.1-8b-instant` si le modèle principal est saturé.
+* **Diagnostic IA intégré :** Ajout de l'endpoint `proxy.php?action=test_ai` et du bouton **« Tester Gemini & Groq »** dans la fenêtre de réglages pour vérifier chaque clé en direct.
+
+### **V2.4 — Bascule Automatique Multi-API (Failover Gemini ↔ Groq)**
 * **Failover IA intelligent dans `proxy.php` :** Si vous renseignez à la fois votre clé gratuite Google AI Studio et votre clé gratuite Groq, le relais serveur bascule automatiquement et de façon transparente vers le fournisseur de secours dès qu'une erreur de quota (`HTTP 429`), une surcharge (`HTTP 503`) ou un timeout survient sur le fournisseur principal.
 * **Indicateur de haute disponibilité dans `index.html` :** Le badge serveur et la fenêtre de configuration affichent l'état du failover actif (`Failover Gemini ↔ Groq actif`) et notifient l'utilisateur lorsqu'une bascule s'opère en direct.
 * **Diagnostic `?action=ping` enrichi :** Remonte l'état des clés primaire et secondaire ainsi que l'activation du mode haute disponibilité.
@@ -71,18 +84,18 @@ audit.sowaz.fr/
 └── proxy.php       # Relais serveur sécurisé (cURL, Failover Gemini ↔ Groq, SMTP SSL/TLS & Anti-Abus)
 ```
 
-### Diagramme de flux global & Failover V2.4
+### Diagramme de flux global & Failover V2.5
 
 ```mermaid
 flowchart TB
     User["👤 Visiteur / Prospect\n(Navigateur Web)"]
     UI["🖥️ index.html\n(Interface SPA & Parseur DOM)"]
-    Proxy["🛡️ proxy.php (V2.4)\n(Relais Serveur PHP 8+)"]
+    Proxy["🛡️ proxy.php (V2.5)\n(Relais Serveur PHP 8+)"]
     
     Target["🌐 Site Web Audité\n(HTML, robots.txt, llms.txt, sitemap.xml)"]
     PSI["⚡ Google PageSpeed API\n(Lighthouse Mobile & CWV)"]
     AI1["🧠 Fournisseur Principal\nGoogle AI Studio (gemini-3.5-flash-lite)"]
-    AI2["⚡ Fournisseur Secours (Failover)\nGroq Cloud (llama-3.3-70b-versatile)"]
+    AI2["⚡ Fournisseur Secours (Failover)\nGroq Cloud (openai/gpt-oss-120b)"]
     SMTP["📧 Serveur SMTP / Mail\n(Envoi .MD ou .PDF)"]
     InboxUser["📥 Boîte Mail Prospect"]
     InboxSowaz["📥 votre email\n(Copie Cachée CCI)"]
@@ -182,19 +195,19 @@ Afin de transformer l'outil en **aimant à prospects (*lead magnet*)**, le tél�
 
 ### Étape 1 : Obtenir vos clés API IA gratuites (sans carte bancaire)
 
-Renseigner **les deux clés** active automatiquement la bascule de secours (**Failover V2.4**) :
+Renseigner **les deux clés** active automatiquement la bascule de secours (**Failover V2.5**) :
 
 | Rôle | Fournisseur | Modèle par défaut | Lien d'inscription | Quotas gratuits |
 | :--- | :--- | :--- | :--- | :--- |
 | **Principal** | **Google AI Studio** | `gemini-3.5-flash-lite` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | **15 req/min • 500 req/jour** |
-| **Secours (Failover)** | **Groq Cloud** | `llama-3.3-70b-versatile` | [console.groq.com/keys](https://console.groq.com/keys) | Tier gratuit haute vitesse |
+| **Secours (Failover)** | **Groq Cloud** | `openai/gpt-oss-120b` | [console.groq.com/keys](https://console.groq.com/keys) | Tier gratuit haute vitesse |
 
 ### Étape 2 : Configurer `proxy.php`
 
 Ouvrez `proxy.php` et renseignez vos clés API gratuites ainsi que vos paramètres d'envoi d'e-mails (lignes 18 à 44) :
 
 ```php
-// 1. Clés API gratuites & Bascule Automatique (Failover V2.4)
+// 1. Clés API gratuites & Bascule Automatique (Failover V2.5)
 $PRIMARY_PROVIDER   = 'gemini'; // 'gemini' ou 'groq'
 $ENABLE_AI_FAILOVER = true;     // Bascule automatiquement sur le 2e fournisseur si quota atteint
 
@@ -204,7 +217,7 @@ $GEMINI_MODEL   = 'gemini-3.5-flash-lite';
 
 // Clé gratuite Groq Cloud (https://console.groq.com/keys)
 $GROQ_API_KEY   = 'gsk_VotreCleGratuiteGroqCloud';
-$GROQ_MODEL     = 'llama-3.3-70b-versatile';
+$GROQ_MODEL     = 'openai/gpt-oss-120b';
 
 // 2. E-mails & Copie Cachée (CCI)
 $REPORT_FROM_EMAIL = 'ajoutez votre email';
@@ -236,6 +249,7 @@ $SMTP_PASS   = 'VOTRE_MOT_DE_PASSE_MAIL';
 | Endpoint | Méthode | Rôle |
 | :--- | :---: | :--- |
 | `proxy.php?action=ping` | `GET` | Vérifie la disponibilité du relais, l'état des clés primaire/secondaire, le failover et le mode mail actif (`smtp` ou `php_mail`). |
+| `proxy.php?action=test_ai` | `GET` | Teste en direct les clés Gemini et Groq configurées et affiche le code HTTP, l'endpoint, la latence ou l'erreur exacte. |
 | `proxy.php?action=fetch&url=...` | `GET` | Télécharge le contenu HTML, XML ou TXT d'une URL externe via `cURL` (max 2 Mo). |
 | `proxy.php?action=ai` | `POST` | Transmet le prompt à Gemini ou Groq avec bascule automatique (Failover) en cas de quota atteint (`HTTP 429`). |
 | `proxy.php?action=send_report` | `POST` | Expédie le rapport `.md` ou `.pdf` en pièce jointe MIME au prospect avec copie CCI à `contact@sowaz.fr`. |
@@ -250,7 +264,7 @@ $SMTP_PASS   = 'VOTRE_MOT_DE_PASSE_MAIL';
 Le crawl HTML, Google PageSpeed Insights et l'exploration du `sitemap.xml` sont **illimités et gratuits**. Seule la synthèse IA consomme 1 requête :
 
 * **Plafond Google AI Studio gratuit (`gemini-3.5-flash-lite`) :** `15 requêtes / minute` • `250 000 tokens / minute` • `500 requêtes / jour` (remise à zéro chaque jour à 9h00 heure de Paris).
-* **Capacité réelle avec Failover V2.4 :**
+* **Capacité réelle avec Failover V2.5 :**
   * **Jusqu'à 500 audits complets par jour** sur Gemini + relais transparent sur **Groq Cloud** en cas de pic de trafic (> 15 audits/minute) ou de dépassement quotidien.
   * Aucune interruption de service pour vos visiteurs.
 
@@ -271,8 +285,8 @@ Cela signifie que la fonction `mail()` de votre hébergeur réécrit l'en-tête 
 **2. Pourquoi certains sites affichent-ils un bandeau d'avertissement anti-bot ?**
 Certains sites bloquent les requêtes automatisées provenant de datacenters ou limitent la cadence de crawl (ex. erreurs `429 Too Many Requests` sur les pare-feux mutualisés). Utilisez le bouton **« Coller le code HTML (Ctrl+U) »** pour auditer la page sans aucune restriction.
 
-**3. Comment vérifier que le Failover V2.4 est bien actif ?**
-Ouvrez `https://audit.sowaz.fr/proxy.php?action=ping` dans votre navigateur : la propriété `"failoverEnabled": true` confirme que les deux clés API sont reconnues et prêtes à prendre le relais l'une de l'autre.
+**3. Comment vérifier que le Failover V2.5 est bien actif ?**
+Ouvrez `https://audit.sowaz.fr/proxy.php?action=ping` dans votre navigateur : la propriété `"failoverEnabled": true` confirme que les deux clés API sont reconnues et prêtes à prendre le relais l'une de l'autre. Vous pouvez également tester les appels réels via `https://audit.sowaz.fr/proxy.php?action=test_ai`.
 
 ---
 
